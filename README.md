@@ -1,0 +1,61 @@
+<p align="center">
+  <img src="common/src/main/resources/assets/survival_elements/icon.png" width="128" alt="Survival Elements icon">
+</p>
+
+<h1 align="center">生存要素 · Survival Elements</h1>
+
+<p align="center">Minecraft 26.3 · Fabric / NeoForge · Architectury</p>
+
+生存要素把体温、湿度、理智、幸运和灵魂附魔带进 Minecraft，并内置一个可独立开关的**倒下的树**模块。所有数值都由服务端计算并同步，单人游戏和专用服务器行为一致。
+
+## 特性
+
+- **体温与湿度**：群系、天气、时间、海拔、方块热源和装备共同影响体温；过冷或过热会造成伤害。湿度随降雨、游泳和炎热环境变化。
+- **理智**：黑暗、夜晚、怪物、洞穴和睡眠影响理智；理智过低会出现视野与音效干扰。睡眠可以恢复理智。
+- **幸运**：原版幸运值映射为 SE 幸运（中性值 50），影响矿石、生物和钓鱼掉落。
+- **灵魂附魔**：灵魂附魔台可以用理智和经验为装备追加一级附魔；服务端校验物品、理智和等级，兼容原版附魔上限。
+- **生存 HUD**：生命、饥饿/饱食、护甲、氧气、温度、湿度、理智和幸运条。兼容模式开启时生命、饥饿、护甲、氧气保留原版显示，方便与其他 HUD 模组共存。
+- **倒下的树**：砍掉自然树最底部的原木会让整棵树绕树桩倒下，落地后才掉落原木和树叶；支持不同树种、连锁倒树、压伤、镜头震动、雨天湿木和寒冷群系回暖。玩家建造的木头结构不会被推倒。
+- **ZIP 扩展包**：把扩展 ZIP 放进 `se/` 即可加载资源、数据、配置和 JavaScript 脚本；支持版本校验、依赖、加载顺序、单项禁用与确定性排序。
+
+## 环境要求
+
+| 项目 | 版本 |
+| --- | --- |
+| Minecraft | 26.3 |
+| Java | 25+ |
+| Fabric Loader | 0.20.1+ |
+| Fabric API | 0.167.0+26.3 |
+| NeoForge | 26.3.0.119+ |
+| Architectury API | 22.1.7+ |
+| Mod Menu（Fabric，可选） | 21.0.1+ |
+
+## 安装
+
+1. 安装对应加载器的 Minecraft 26.3 与 Architectury API。
+2. Fabric 还需要 Fabric API；NeoForge 不需要额外前置。
+3. 把 `SurvivalElements-fabric-1.0.0.jar` 或 `SurvivalElements-neoforge-1.0.0.jar` 放进 `mods/`。
+4. 设置页可以从原版选项、Fabric Mod Menu 或 NeoForge 模组列表进入。
+
+专用服务器只需安装服务端对应的 JAR；扩展包需要同时放进客户端和服务端的 `se/` 才会同步资源与脚本。
+
+## 配置
+
+- `config/survival-elements/config.json`：HUD 显示项与兼容模式。
+- `config/survival-elements/addons.json`：扩展禁用列表与加载顺序。
+- `config/survival-elements/falling_trees.json`：倒树总开关、压伤、连锁、潜行单格和湿木。
+
+完整扩展包格式与 JavaScript API 见 [docs/se-addons.md](docs/se-addons.md)。
+
+## 从源码构建
+
+```powershell
+$env:JAVA_HOME='<JDK 25 路径>'
+gradle build
+```
+
+产物位于 `fabric/build/libs/` 与 `neoforge/build/libs/`。
+
+## 许可
+
+GPL-3.0，见 [LICENSE.txt](LICENSE.txt)。

@@ -1,6 +1,6 @@
 modLoader = "javafml"
 loaderVersion = "[2,)"
-#issueTrackerURL = ""
+issueTrackerURL = "https://github.com/EastCation/survival-elements/issues"
 license = "GNU GPL 3.0"
 
 [[mods]]
@@ -9,9 +9,11 @@ version = "${version}"
 displayName = "Survival Elements"
 authors = "Celestia"
 description = '''
-
+Temperature, humidity, sanity, luck and soul enchanting, plus a falling-trees
+module and a ZIP add-on loader. All stats are server-authoritative and synced
+to the client; Fabric and NeoForge are both supported on Minecraft 26.3.
 '''
-#logoFile = ""
+logoFile = "assets/survival_elements/icon.png"
 
 [[dependencies.survival_elements]]
 modId = "neoforge"

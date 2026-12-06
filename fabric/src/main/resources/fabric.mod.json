@@ -3,12 +3,14 @@
   "id": "survival_elements",
   "version": "${version}",
   "name": "Survival Elements",
-  "description": "",
+  "description": "Temperature, humidity, sanity, luck and soul enchanting, plus a falling-trees module and a ZIP add-on loader.",
   "authors": [
     "Celestia"
   ],
   "contact": {
-    "homepage": ""
+    "homepage": "https://github.com/EastCation/survival-elements",
+    "sources": "https://github.com/EastCation/survival-elements",
+    "issues": "https://github.com/EastCation/survival-elements/issues"
   },
   "license": "GPL-3.0",
   "icon": "assets/survival_elements/icon.png",
