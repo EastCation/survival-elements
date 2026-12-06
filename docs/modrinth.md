@@ -35,7 +35,7 @@
 - 潜行破坏底部原木时只取这一格；玩家建造的木板、楼梯、栅栏等结构不会触发倒树
 
 ### ZIP 扩展包
-把扩展 ZIP 放进游戏目录的 `se/`，即可加载资源、数据、配置和 JavaScript 脚本。支持版本校验、依赖、加载顺序、单项禁用、重复 ID 拒绝与确定性排序。后加载的扩展覆盖同名资源。详见文档。
+把扩展 ZIP 放进游戏目录的 `se/`，即可加载资源、数据、配置和 JavaScript 脚本。支持版本校验、依赖、加载顺序、单项禁用、重复 ID 拒绝与确定性排序。后加载的扩展覆盖同名资源。详见[开发者文档](https://docs.moerain.cn/survival-elements/)。
 
 ## 安装
 
@@ -64,7 +64,8 @@
 ## 链接
 
 - 源码与问题反馈：https://github.com/EastCation/survival-elements
-- 扩展包开发文档：https://github.com/EastCation/survival-elements/blob/master/docs/se-addons.md
+- 开发者文档：https://docs.moerain.cn/survival-elements/
+- 扩展包格式速查：https://github.com/EastCation/survival-elements/blob/master/docs/se-addons.md
 
 ## 许可
 

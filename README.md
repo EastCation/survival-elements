@@ -60,7 +60,8 @@ gradle build
 
 - Modrinth：https://modrinth.com/mod/survival-elements
 - 源码与问题反馈：https://github.com/EastCation/survival-elements
-- 扩展包开发文档：[docs/se-addons.md](docs/se-addons.md)
+- 开发者文档：https://docs.moerain.cn/survival-elements/
+- 扩展包格式速查：[docs/se-addons.md](docs/se-addons.md)
 
 ## 许可
 
