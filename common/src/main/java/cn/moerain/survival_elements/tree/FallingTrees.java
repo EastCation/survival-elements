@@ -16,7 +16,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -95,20 +94,20 @@ public final class FallingTrees {
         if (ACTIVE.isEmpty()) {
             return;
         }
-        Iterator<TreeFall> iterator = ACTIVE.iterator();
-        while (iterator.hasNext()) {
-            TreeFall fall = iterator.next();
+        // A chain reaction adds another fall from inside TreeFall#tick, so iterate
+        // over a snapshot and remove by identity instead of using an iterator.
+        for (TreeFall fall : List.copyOf(ACTIVE)) {
             if (fall.level() != level) {
                 continue;
             }
             try {
                 if (fall.tick()) {
-                    iterator.remove();
+                    ACTIVE.remove(fall);
                 }
             } catch (RuntimeException error) {
                 Survival_elements.LOGGER.error("Falling tree at {} failed", fall.base(), error);
                 fall.discard();
-                iterator.remove();
+                ACTIVE.remove(fall);
             }
         }
     }
