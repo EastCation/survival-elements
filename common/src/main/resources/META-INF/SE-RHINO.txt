@@ -1,0 +1,3 @@
+Survival Elements includes Mozilla Rhino 1.9.2, licensed under MPL 2.0.
+License: https://www.mozilla.org/MPL/2.0/
+Source: https://repo.maven.apache.org/maven2/org/mozilla/rhino/1.9.2/rhino-1.9.2-sources.jar

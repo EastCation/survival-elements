@@ -1,0 +1,92 @@
+package cn.moerain.survival_elements.client;
+
+import cn.moerain.survival_elements.sanity.SanityStage;
+import cn.moerain.survival_elements.sanity.SanitySystem;
+import dev.architectury.event.events.client.ClientTickEvent;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.RandomSource;
+import org.jspecify.annotations.Nullable;
+
+public final class SanityEffects {
+    private static final int DISTURBANCE_TICKS = 44;
+    private static final RandomSource RANDOM = RandomSource.create();
+
+    private static @Nullable LocalPlayer lastPlayer;
+    private static SanityStage lastStage = SanityStage.LUCID;
+    private static int soundDelay;
+    private static int visualDelay;
+    private static int disturbance;
+
+    private SanityEffects() {
+    }
+
+    public static void init() {
+        ClientTickEvent.CLIENT_POST.register(SanityEffects::tick);
+    }
+
+    private static void tick(Minecraft minecraft) {
+        LocalPlayer player = ClimateHud.visiblePlayer();
+        if (player == null || !SanitySystem.state(player).isSynced()) {
+            lastPlayer = null;
+            disturbance = 0;
+            return;
+        }
+        SanityStage stage = SanityStage.at(SanitySystem.state(player).value());
+        if (lastPlayer != player || stage != lastStage) {
+            lastPlayer = player;
+            lastStage = stage;
+            soundDelay = delay(stage, 12, 25);
+            visualDelay = delay(stage, 12, 24);
+            disturbance = 0;
+        }
+        if (minecraft.isPaused() || minecraft.gui.screen() != null) {
+            return;
+        }
+        if (stage.ordinal() >= SanityStage.UNEASY.ordinal() && --soundDelay <= 0) {
+            var sound = stage == SanityStage.DERANGED && RANDOM.nextBoolean() ? SoundEvents.SOUL_ESCAPE : SoundEvents.AMBIENT_CAVE;
+            player.playSound(sound.value(), 0.29f, 0.88f + RANDOM.nextFloat() * 0.22f);
+            soundDelay = delay(stage, 15, 35);
+        }
+        if (disturbance > 0) {
+            disturbance--;
+        }
+        if (stage.ordinal() >= SanityStage.AFRAID.ordinal() && --visualDelay <= 0) {
+            visualDelay = delay(stage, 13, 27);
+            if (minecraft.options.screenEffectScale().get() > 0) {
+                disturbance = DISTURBANCE_TICKS;
+                if (stage == SanityStage.DERANGED) {
+                    var apparition = player.getEyePosition().add(player.getLookAngle().scale(2.3));
+                    for (int i = 0; i < 4; i++) {
+                        player.level().addParticle(ParticleTypes.SOUL, apparition.x + RANDOM.nextGaussian() * 0.32,
+                                apparition.y - 0.5 + RANDOM.nextDouble(), apparition.z + RANDOM.nextGaussian() * 0.32,
+                                0, 0.01, 0);
+                    }
+                }
+            }
+        }
+    }
+
+    private static int delay(SanityStage stage, int minSeconds, int maxSeconds) {
+        int ticks = 20 * (minSeconds + RANDOM.nextInt(maxSeconds - minSeconds + 1));
+        return stage == SanityStage.DERANGED ? ticks * 2 / 3 : ticks;
+    }
+
+    public static void extract(GuiGraphicsExtractor graphics) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (disturbance <= 0 || minecraft.gui.screen() != null || ClimateHud.visiblePlayer() != lastPlayer) {
+            return;
+        }
+        double fade = Math.sin(Math.PI * disturbance / DISTURBANCE_TICKS);
+        int alpha = (int) ((lastStage == SanityStage.DERANGED ? 80 : 48) * fade * minecraft.options.screenEffectScale().get());
+        int color = 0x00221636 | (alpha << 24);
+        int width = graphics.guiWidth();
+        int height = graphics.guiHeight();
+        int edge = Math.min(22, height / 7);
+        graphics.fillGradient(0, 0, width, edge, color, 0x00221636);
+        graphics.fillGradient(0, height - edge, width, height, 0x00221636, color);
+    }
+}

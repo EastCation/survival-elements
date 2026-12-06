@@ -1,0 +1,11 @@
+architectury {
+    common rootProject.enabled_platforms.split(',')
+}
+
+dependencies {
+    // Fabric Loader supplies the Mixin compile classpath for the shared project.
+    implementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
+
+    implementation "dev.architectury:architectury:$rootProject.architectury_api_version"
+    implementation "org.mozilla:rhino:$rootProject.rhino_version"
+}

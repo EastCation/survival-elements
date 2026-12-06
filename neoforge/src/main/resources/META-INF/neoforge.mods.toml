@@ -1,0 +1,38 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+#issueTrackerURL = ""
+license = "GNU GPL 3.0"
+
+[[mods]]
+modId = "survival_elements"
+version = "${version}"
+displayName = "Survival Elements"
+authors = "Celestia"
+description = '''
+
+'''
+#logoFile = ""
+
+[[dependencies.survival_elements]]
+modId = "neoforge"
+type = "required"
+versionRange = "[26,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.survival_elements]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.3,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.survival_elements]]
+modId = "architectury"
+type = "required"
+versionRange = "[22.1.7,)"
+ordering = "AFTER"
+side = "BOTH"
+
+[[mixins]]
+config = "survival_elements.mixins.json"

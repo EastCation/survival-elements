@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "package": "cn.moerain.survival_elements.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "minVersion": "0.8",
+  "client": [
+    "HudMixin",
+    "CameraMixin"
+  ],
+  "mixins": [
+    "PlayerClimateMixin",
+    "ServerPlayerMixin",
+    "BlockMixin",
+    "BuiltInPackSourceMixin",
+    "DisplayInvoker",
+    "BlockDisplayInvoker"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

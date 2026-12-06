@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/crying_obsidian",
+    "base": "minecraft:block/obsidian",
+    "side": "minecraft:block/polished_blackstone",
+    "trim": "minecraft:block/crying_obsidian",
+    "top": "minecraft:block/soul_soil"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0], "to": [16, 3, 16],
+      "faces": {
+        "down":  { "texture": "#base", "cullface": "down" },
+        "up":    { "texture": "#base" },
+        "north": { "texture": "#base", "cullface": "north" },
+        "south": { "texture": "#base", "cullface": "south" },
+        "west":  { "texture": "#base", "cullface": "west" },
+        "east":  { "texture": "#base", "cullface": "east" }
+      }
+    },
+    {
+      "from": [2, 3, 2], "to": [14, 9, 14],
+      "faces": {
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west":  { "texture": "#side" },
+        "east":  { "texture": "#side" }
+      }
+    },
+    {
+      "from": [0, 9, 0], "to": [16, 12, 16],
+      "faces": {
+        "down":  { "texture": "#trim" },
+        "up":    { "texture": "#top" },
+        "north": { "texture": "#trim", "cullface": "north" },
+        "south": { "texture": "#trim", "cullface": "south" },
+        "west":  { "texture": "#trim", "cullface": "west" },
+        "east":  { "texture": "#trim", "cullface": "east" }
+      }
+    }
+  ]
+}
