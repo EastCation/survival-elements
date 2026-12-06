@@ -56,6 +56,12 @@ gradle build
 
 产物位于 `fabric/build/libs/` 与 `neoforge/build/libs/`。
 
+## 链接
+
+- Modrinth：https://modrinth.com/mod/survival-elements
+- 源码与问题反馈：https://github.com/EastCation/survival-elements
+- 扩展包开发文档：[docs/se-addons.md](docs/se-addons.md)
+
 ## 许可
 
 GPL-3.0，见 [LICENSE.txt](LICENSE.txt)。
