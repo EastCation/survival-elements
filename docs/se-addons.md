@@ -1,5 +1,7 @@
 # Survival Elements 扩展包
 
+> 在线阅读与分页版本：<https://docs.moerain.cn/survival-elements/>
+
 将 ZIP 放到实例游戏目录下的 `se/`（与 `mods/` 同级），重启游戏或服务端。安装、移除和更新只需要替换 ZIP。独立服务端从自己的 `se/` 读取脚本和数据。要显示扩展的 HUD、翻译和材质，也将 ZIP 放进客户端的 `se/`；加入服务器时不会自动下载扩展。
 
 `config/survival-elements/addons.json` 由 SE 首次启动时创建：
