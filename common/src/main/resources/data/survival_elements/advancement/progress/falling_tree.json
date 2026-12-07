@@ -1,0 +1,32 @@
+{
+  "parent": "survival_elements:progress/root",
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.survival_elements.falling_tree.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:oak_log"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.survival_elements.falling_tree.title"
+    },
+    "x": 0.0,
+    "y": 1.5
+  },
+  "requirements": [
+    [
+      "code"
+    ]
+  ],
+  "rewards": {
+    "experience": 30
+  }
+}

@@ -3,6 +3,7 @@ package cn.moerain.survival_elements.enchanting;
 import cn.moerain.survival_elements.Survival_elements;
 import cn.moerain.survival_elements.addon.AddonRegistry;
 import cn.moerain.survival_elements.api.SurvivalElementsApi.SoulEnchantment;
+import cn.moerain.survival_elements.progress.ModProgress;
 import cn.moerain.survival_elements.sanity.SanitySystem;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderGetter;
@@ -161,6 +162,7 @@ public final class SoulEnchantingMenu extends AbstractContainerMenu {
         input.setItem(0, result);
         access.execute((level, pos) -> level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE,
                 SoundSource.BLOCKS, 0.8f, 0.85f));
+        ModProgress.award(serverPlayer, ModProgress.SOUL_ENCHANT);
         SanitySystem.sync(serverPlayer);
         return true;
     }

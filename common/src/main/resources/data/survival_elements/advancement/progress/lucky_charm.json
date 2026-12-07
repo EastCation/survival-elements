@@ -1,0 +1,36 @@
+{
+  "parent": "survival_elements:progress/root",
+  "criteria": {
+    "has_charm": {
+      "conditions": {
+        "items": [
+          {
+            "items": "survival_elements:lucky_charm"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.survival_elements.lucky_charm.description"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "survival_elements:lucky_charm"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.survival_elements.lucky_charm.title"
+    },
+    "x": -1.5,
+    "y": 0.0
+  },
+  "requirements": [
+    [
+      "has_charm"
+    ]
+  ]
+}

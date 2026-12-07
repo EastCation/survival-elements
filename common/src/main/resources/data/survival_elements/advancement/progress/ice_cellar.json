@@ -1,0 +1,32 @@
+{
+  "parent": "survival_elements:progress/cold_water",
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.survival_elements.ice_cellar.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "minecraft:ice"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.survival_elements.ice_cellar.title"
+    },
+    "x": 4.5,
+    "y": 0.0
+  },
+  "requirements": [
+    [
+      "code"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

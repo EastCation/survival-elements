@@ -1,0 +1,32 @@
+{
+  "parent": "survival_elements:progress/root",
+  "criteria": {
+    "code": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.survival_elements.soul_enchant.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "id": "survival_elements:soul_enchanting_table"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.survival_elements.soul_enchant.title"
+    },
+    "x": 0.0,
+    "y": -1.5
+  },
+  "requirements": [
+    [
+      "code"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

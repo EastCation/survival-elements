@@ -1,0 +1,34 @@
+{
+  "parent": "survival_elements:progress/root",
+  "criteria": {
+    "drink": {
+      "conditions": {
+        "item": {
+          "items": "survival_elements:hot_water"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.survival_elements.hot_water.description"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "survival_elements:hot_water"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.survival_elements.hot_water.title"
+    },
+    "x": 1.5,
+    "y": 0.0
+  },
+  "requirements": [
+    [
+      "drink"
+    ]
+  ]
+}

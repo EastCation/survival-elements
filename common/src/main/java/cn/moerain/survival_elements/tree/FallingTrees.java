@@ -2,6 +2,7 @@ package cn.moerain.survival_elements.tree;
 
 import cn.moerain.survival_elements.Survival_elements;
 import cn.moerain.survival_elements.client.TreeShakeClient;
+import cn.moerain.survival_elements.progress.ModProgress;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.core.BlockPos;
@@ -58,6 +59,7 @@ public final class FallingTrees {
         if (shape == null) {
             return;
         }
+        ModProgress.award(player, ModProgress.FALLING_TREE);
         Vec3 direction = shape.type().leans() && shape.lean().lengthSqr() > 0.0
                 ? shape.lean() : horizontalLook(player);
         start(level, shape, player, tool, direction, 0, 0);

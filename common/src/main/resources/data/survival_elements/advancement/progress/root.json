@@ -1,0 +1,26 @@
+{
+  "criteria": {
+    "tick": {
+      "trigger": "minecraft:tick"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "description": {
+      "translate": "advancements.survival_elements.root.description"
+    },
+    "icon": {
+      "id": "survival_elements:hot_water"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.survival_elements.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "tick"
+    ]
+  ]
+}

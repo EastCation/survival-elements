@@ -1,6 +1,7 @@
 package cn.moerain.survival_elements.climate;
 
 import cn.moerain.survival_elements.Survival_elements;
+import cn.moerain.survival_elements.progress.ModProgress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -180,6 +181,9 @@ public final class IceCellar {
         boolean changed = previous == null || !previous.anchor().equals(scan.min()) || previous.valid() != scan.valid();
 
         if (changed) {
+            if (scan.valid()) {
+                ModProgress.award(player, ModProgress.ICE_CELLAR);
+            }
             boolean ready = previous == null || now - previous.lastNotice() >= NOTICE_COOLDOWN;
             if (ready) {
                 if (scan.valid()) {

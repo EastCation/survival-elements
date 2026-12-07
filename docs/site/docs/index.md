@@ -3,7 +3,7 @@
 **生存要素（Survival Elements）** 是面向 Minecraft **26.3** 的生存向模组，同时支持 **Fabric** 与 **NeoForge**。本页面向扩展开发者，介绍可用的扩展方式、数据与配置位置，以及各模块的行为约定。
 
 !!! info "玩家安装说明"
-    普通玩家请直接从 [GitHub Releases](https://github.com/EastCation/survival-elements/releases) 或 [Modrinth](https://modrinth.com/mod/survival-elements) 下载对应加载器的 JAR。当前版本为 **1.1.0**。
+    普通玩家请直接从 [GitHub Releases](https://github.com/EastCation/survival-elements/releases) 或 [Modrinth](https://modrinth.com/mod/survival-elements) 下载对应加载器的 JAR。当前版本为 **1.2.0**。
 
 ## 环境要求
 
@@ -86,6 +86,19 @@ Fabric 需要 Fabric API 与 Architectury API；NeoForge 只需要 Architectury 
 ### 生存 HUD
 
 生命、饥饿/饱食、护甲、氧气、温度、湿度、理智与幸运条。兼容模式下生命、饥饿、护甲、氧气保留原版显示。
+
+### 游戏进度
+
+模组添加独立的“生存要素”进度页签。进入世界后自动解锁根进度，其余条目记录主要玩法里程碑：
+
+- **暖身一饮**：在营火上烤热一瓶水并喝下。
+- **透心凉**：在寒冷群系或冰窖里冷藏一瓶水并喝下。
+- **冰窖**：让一间装满冰或雪的密闭房间成为冰窖。
+- **顺山倒**：砍倒自然树最底部的原木，让整棵树倒下。
+- **灵魂附魔**：用理智和经验为装备追加一级附魔。
+- **幸运护符**：获得一枚幸运护符。
+
+冰窖、倒树和灵魂附魔没有对应的原版触发器，由服务端在事件发生时授予；其余条目使用原版 `consume_item` 与 `inventory_changed` 触发器。
 
 ### 倒下的树
 
