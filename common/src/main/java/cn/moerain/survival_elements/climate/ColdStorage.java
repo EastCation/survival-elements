@@ -1,5 +1,6 @@
 package cn.moerain.survival_elements.climate;
 
+import cn.moerain.survival_elements.config.MechanicsConfig;
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -41,6 +42,9 @@ public final class ColdStorage {
     }
 
     private static void tick(MinecraftServer server) {
+        if (!MechanicsConfig.coldStorage()) {
+            return;
+        }
         if (++counter < INTERVAL) {
             return;
         }
@@ -122,6 +126,9 @@ public final class ColdStorage {
 
     /** True in a cold biome or next to enough ice and snow to act as an ice box. */
     public static boolean isColdStorage(ServerLevel level, BlockPos pos) {
+        if (!MechanicsConfig.coldStorage()) {
+            return false;
+        }
         if (level.getBiome(pos).value().getBaseTemperature() <= 0.3f) {
             return true;
         }

@@ -4,6 +4,7 @@ import cn.moerain.survival_elements.Survival_elements;
 import cn.moerain.survival_elements.addon.AddonRegistry;
 import cn.moerain.survival_elements.api.SurvivalElementsApi.FoodSpoilage;
 import cn.moerain.survival_elements.climate.ColdStorage;
+import cn.moerain.survival_elements.config.MechanicsConfig;
 import dev.architectury.event.events.common.TickEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
@@ -46,6 +47,9 @@ public final class FoodSpoilageSystem {
     }
 
     private static void tick(MinecraftServer server) {
+        if (!MechanicsConfig.foodSpoilage()) {
+            return;
+        }
         FoodSpoilage rules = AddonRegistry.foodSpoilage();
         if (rules == null || ++counter < INTERVAL) {
             return;

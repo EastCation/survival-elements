@@ -1,6 +1,7 @@
 package cn.moerain.survival_elements.luck;
 
 import cn.moerain.survival_elements.Survival_elements;
+import cn.moerain.survival_elements.config.MechanicsConfig;
 import cn.moerain.survival_elements.enchanting.SurvivalContent;
 import dev.architectury.event.events.common.LootEvent;
 import net.minecraft.advancements.predicates.entity.EntityPredicate;
@@ -52,6 +53,9 @@ public final class LuckSystem {
     public static void init() {
         // Vanilla passes player Luck to chest and mob loot, and already uses it for open-water fishing.
         LootEvent.MODIFY_LOOT_TABLE.register((registries, key, context, builtin) -> {
+            if (!MechanicsConfig.luck()) {
+                return;
+            }
             var id = key.identifier();
             String path = id.getPath();
             if (path.startsWith("chests/")) {
@@ -74,6 +78,9 @@ public final class LuckSystem {
     }
 
     public static void miningReward(ServerLevel level, ServerPlayer player, BlockPos pos, BlockState state, ItemStack tool) {
+        if (!MechanicsConfig.luck()) {
+            return;
+        }
         if (!state.is(REWARD_ORES) || !level.getGameRules().get(GameRules.BLOCK_DROPS)
                 || level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(Enchantments.SILK_TOUCH)
                 .filter(enchantment -> EnchantmentHelper.getItemEnchantmentLevel(enchantment, tool) > 0).isPresent()) {
@@ -85,6 +92,9 @@ public final class LuckSystem {
     }
 
     public static void checkExploration(ServerPlayer player) {
+        if (!MechanicsConfig.luck()) {
+            return;
+        }
         ServerLevel level = player.level();
         if (!level.canSeeSky(player.blockPosition().above())) {
             return;

@@ -3,7 +3,7 @@
 **生存要素（Survival Elements）** 是面向 Minecraft **26.3** 的生存向模组，同时支持 **Fabric** 与 **NeoForge**。本页面向扩展开发者，介绍可用的扩展方式、数据与配置位置，以及各模块的行为约定。
 
 !!! info "玩家安装说明"
-    普通玩家请直接从 [GitHub Releases](https://github.com/EastCation/survival-elements/releases) 或 [Modrinth](https://modrinth.com/mod/survival-elements) 下载对应加载器的 JAR。当前版本为 **1.2.2**。
+    普通玩家请直接从 [GitHub Releases](https://github.com/EastCation/survival-elements/releases) 或 [Modrinth](https://modrinth.com/mod/survival-elements) 下载对应加载器的 JAR。当前版本为 **1.2.3**。
 
 ## 环境要求
 
@@ -36,6 +36,7 @@ Fabric 需要 Fabric API 与 Architectury API；NeoForge 只需要 Architectury 
 | 文件 | 内容 |
 | --- | --- |
 | `config.json` | HUD 显示项与兼容模式 |
+| `mechanics.json` | 食物腐烂、体温、冰窖、冷藏、理智与幸运的总开关 |
 | `addons.json` | ZIP 扩展的禁用列表与加载顺序 |
 | `falling_trees.json` | 倒下的树模块开关与行为 |
 
@@ -47,11 +48,39 @@ Fabric 需要 Fabric API 与 Architectury API；NeoForge 只需要 Architectury 
   "show_temperature": true,
   "show_humidity": true,
   "show_sanity": true,
-  "show_luck": true
+  "show_luck": true,
+  "hud_position": "top_left",
+  "hud_layout": "vertical",
+  "hud_columns": 2,
+  "hunger_blink": true,
+  "sanity_effects": true,
+  "cellar_wind": true,
+  "freezing_effect": true,
+  "heat_effect": true,
+  "restyle_vanilla_screens": true
 }
 ```
 
 `compatibility_mode` 开启后，生命、饥饿、护甲和氧气保留原版显示，SE 只绘制温度、湿度、理智和幸运；关闭后由 SE 接管全部八项状态。该选项适合与其他修改 HUD 的模组共存。
+
+`hud_position` 可取 `top_left`、`top_right`、`bottom_left`、`bottom_right`；`hud_layout` 取 `vertical` 或 `horizontal`；`hud_columns` 为 1–4。底部布局会自动把原版状态栏向上让位，不会盖住快捷栏。
+
+`hunger_blink` 在饥饿值低于三格时让饥饿条闪烁；`sanity_effects`、`cellar_wind`、`freezing_effect`、`heat_effect` 分别控制低理智干扰、地窖开门冷风、低温结冰与高温燥热效果。`restyle_vanilla_screens` 控制原版设置子页面（视频、声音、控制等）是否套用 SE 外壳；关闭后恢复 Minecraft 原始页面。
+
+`mechanics.json` 的默认内容：
+
+```json
+{
+  "food_spoilage": true,
+  "temperature": true,
+  "ice_cellar": true,
+  "cold_storage": true,
+  "sanity": true,
+  "luck": true
+}
+```
+
+这六项对应设置页“游戏机制”里的开关，修改后立即生效：`food_spoilage` 控制食物变质，`temperature` 控制体温模拟与严寒/中暑伤害，`ice_cellar` 控制冰窖识别与冰雪融化，`cold_storage` 控制冷水转化与冷藏减速腐烂，`sanity` 控制理智流失，`luck` 控制幸运掉落、矿脉与探索奖励。
 
 `falling_trees.json` 的字段见 [倒下的树](falling-trees.md#配置)。
 
@@ -84,9 +113,11 @@ Fabric 需要 Fabric API 与 Architectury API；NeoForge 只需要 Architectury 
 
 灵魂附魔台用理智和经验为装备追加一级附魔。服务端会校验物品、理智与等级，兼容原版附魔上限；附魔列表由服务端下发，扩展可以注册新的可附魔条目。
 
-### 生存 HUD
+### 生存 HUD 与设置界面
 
-生命、饥饿/饱食、护甲、氧气、温度、湿度、理智与幸运条。兼容模式下生命、饥饿、护甲、氧气保留原版显示。
+生命、饥饿/饱食、护甲、氧气、温度、湿度、理智与幸运条。状态栏支持四角定位、纵向/横向排布与 1–4 列，兼容模式下生命、饥饿、护甲、氧气保留原版显示。饥饿值过低时可以让饥饿条闪烁提醒。
+
+游戏内的“选项”入口会打开带左侧分类栏的生存要素设置页：界面与视觉、游戏机制、原版设置、其他。原版的视频、声音、控制、语言、聊天、资源包、辅助功能、皮肤、遥测、在线选项与鸣谢页面仍可从“原版设置”进入；扩展管理、扩展文件夹与更新检查位于“其他”。所有设置项悬停时都有说明。
 
 ### 游戏进度
 

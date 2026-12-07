@@ -1,7 +1,6 @@
 package cn.moerain.survival_elements.neoforge.client;
 
 import cn.moerain.survival_elements.Survival_elements;
-import cn.moerain.survival_elements.api.SurvivalElementsApi.HudSide;
 import cn.moerain.survival_elements.client.ClimateHud;
 import cn.moerain.survival_elements.client.ClimateToasts;
 import cn.moerain.survival_elements.client.ClientToastHook;
@@ -49,16 +48,14 @@ public final class Survival_elementsNeoForgeClient {
 
     private static void extractClimate(GuiGraphicsExtractor graphics) {
         SanityEffects.extract(graphics);
+        Hud hud = Minecraft.getInstance().gui.hud;
         int rowHeight = ClimateHud.height();
+        int bottomTop = graphics.guiHeight() - Math.max(hud.leftHeight, hud.rightHeight);
+        ClimateHud.extract(graphics, bottomTop);
         if (rowHeight == 0) {
             return;
         }
-
-        Hud hud = Minecraft.getInstance().gui.hud;
         int height = Math.max(hud.leftHeight, hud.rightHeight) + rowHeight;
-        int y = graphics.guiHeight() - height + 10 + rowHeight - ClimateHud.ROW_HEIGHT;
-        ClimateHud.extract(graphics, y, HudSide.LEFT);
-        ClimateHud.extract(graphics, y, HudSide.RIGHT);
         hud.leftHeight = height;
         hud.rightHeight = height;
     }

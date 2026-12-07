@@ -1,31 +1,58 @@
 package cn.moerain.survival_elements.client;
 
+import dev.architectury.event.CompoundEventResult;
 import dev.architectury.event.events.client.ClientGuiEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.network.chat.Component;
 
 /**
- * Adds a small entry point to the vanilla Options screen so the settings page is
- * reachable without Mod Menu or a mod-list UI. Mod Menu and NeoForge expose the
- * same screen through their own config hooks.
+ * Routes the vanilla Options screen through the Survival Elements settings
+ * shell. The vanilla sub-screens (video, sound, controls, language, ...) are
+ * still the real screens; when the "restyled sub-screens" option is enabled
+ * they are hosted inside the SE shell, otherwise they open untouched.
  */
 public final class ConfigScreens {
+    private static boolean initialized;
+
     private ConfigScreens() {
     }
 
     public static void init() {
+        if (initialized) {
+            return;
+        }
+        initialized = true;
+
+        ClientGuiEvent.SET_SCREEN.register(screen -> {
+            if (screen == null || screen.getClass() != OptionsScreen.class) {
+                return CompoundEventResult.pass();
+            }
+            Minecraft minecraft = Minecraft.getInstance();
+            Screen lastScreen = ((OptionsScreen) screen).getLastScreen();
+            return CompoundEventResult.interruptTrue(
+                    new SurvivalConfigScreen(lastScreen, minecraft.options));
+        });
+
         ClientGuiEvent.INIT_POST.register((screen, access) -> {
-            if (!(screen instanceof OptionsScreen) || screen.width < 240) {
+            if (!(screen instanceof OptionsSubScreen)) {
                 return;
             }
-            Button button = Button.builder(Component.translatable("config.survival_elements.open"), pressed ->
-                            Minecraft.getInstance().gui.setScreen(
-                                    new SurvivalConfigScreen(screen, Minecraft.getInstance().options)))
-                    .bounds(4, 4, 126, 20)
+            if (!VanillaSettingsShell.enabled()) {
+                return;
+            }
+            Button back = Button.builder(
+                            Component.translatable("screen.survival_elements.config.subpage.back"),
+                            button -> screen.onClose())
+                    .bounds(10, 10, 82, 20)
+                    .tooltip(Tooltip.create(
+                            Component.translatable("screen.survival_elements.config.subpage.back.tooltip")))
                     .build();
-            access.addRenderableWidget(button);
+            access.addRenderableWidget(back);
         });
     }
 }

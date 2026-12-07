@@ -1,87 +1,517 @@
 package cn.moerain.survival_elements.client;
 
+import cn.moerain.survival_elements.Survival_elements;
 import cn.moerain.survival_elements.addon.AddonLoader;
-import cn.moerain.survival_elements.addon.AddonLoader.AddonInfo;
+import cn.moerain.survival_elements.config.MechanicsConfig;
 import cn.moerain.survival_elements.tree.FallingTreesConfig;
-import net.minecraft.client.OptionInstance;
+import dev.architectury.platform.Platform;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.screens.CreditsAndAttributionScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.options.OptionsSubScreen;
+import net.minecraft.client.gui.screens.options.AccessibilityOptionsScreen;
+import net.minecraft.client.gui.screens.options.ChatOptionsScreen;
+import net.minecraft.client.gui.screens.options.LanguageSelectScreen;
+import net.minecraft.client.gui.screens.options.OnlineOptionsScreen;
+import net.minecraft.client.gui.screens.options.OptionsScreen;
+import net.minecraft.client.gui.screens.options.SkinCustomizationScreen;
+import net.minecraft.client.gui.screens.options.SoundOptionsScreen;
+import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
+import net.minecraft.client.gui.screens.options.controls.ControlsScreen;
+import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+import net.minecraft.client.gui.screens.telemetry.TelemetryInfoScreen;
 import net.minecraft.network.chat.Component;
+import org.jspecify.annotations.Nullable;
 
+import java.awt.Desktop;
+import java.io.IOException;
+import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 /**
- * Vanilla-styled settings page shared by Mod Menu, NeoForge's mod list and any
- * other mod that opens a config screen. Extending {@link OptionsSubScreen} keeps
- * the header, scrollable option list and Done button identical to vanilla.
+ * The Survival Elements settings shell. It replaces the vanilla Options screen
+ * with the sidebar layout from {@code GUI.txt} while keeping every vanilla
+ * sub-screen reachable.
  */
-public final class SurvivalConfigScreen extends OptionsSubScreen {
-    public SurvivalConfigScreen(Screen lastScreen, Options options) {
-        super(lastScreen, options, Component.translatable("screen.survival_elements.config"));
+public final class SurvivalConfigScreen extends Screen {
+    private static final int HEADER_BOTTOM = 38;
+    private static final int PANEL_TOP = 44;
+    private static final int CONTENT_TOP = 52;
+    private static final int CATEGORY_HEADER_HEIGHT = 28;
+    private static final int ROW = 24;
+    private static final int GAP = 6;
+    private static final int SIDEBAR_BUTTON_HEIGHT = 20;
+    private static final int SIDEBAR_BUTTON_GAP = 5;
+
+    private final Screen lastScreen;
+    private final Options options;
+    private final List<TextLine> textLines = new ArrayList<>();
+    private Category category = Category.APPEARANCE;
+    private int sidebarWidth;
+    private int sidebarX;
+    private int sidebarButtonWidth;
+    private int contentX;
+    private int contentWidth;
+    private int contentBottom;
+    private int contentHeight;
+    private int columnWidth;
+    private int columnCount;
+    private int column;
+    private int cursorY;
+    private int scroll;
+    private int previewX = -1;
+    private int previewY = -1;
+    private int previewWidth;
+
+    public SurvivalConfigScreen(@Nullable Screen lastScreen, Options options) {
+        super(Component.translatable("screen.survival_elements.config"));
+        this.lastScreen = lastScreen;
+        this.options = options;
     }
 
     @Override
-    protected void addOptions() {
-        list.addHeader(Component.translatable("config.survival_elements.hud"));
-        list.addBig(OptionInstance.createBoolean("config.survival_elements.compatibility_mode",
-                OptionInstance.cachedConstantTooltip(
-                        Component.translatable("config.survival_elements.compatibility_mode.tooltip")),
-                HudConfig.compatibilityMode(), HudConfig::setCompatibilityMode));
-        list.addBig(toggle("config.survival_elements.show_temperature",
-                HudConfig.showTemperature(), HudConfig::setShowTemperature));
-        list.addBig(toggle("config.survival_elements.show_humidity",
-                HudConfig.showHumidity(), HudConfig::setShowHumidity));
-        list.addBig(toggle("config.survival_elements.show_sanity",
-                HudConfig.showSanity(), HudConfig::setShowSanity));
-        list.addBig(toggle("config.survival_elements.show_luck",
-                HudConfig.showLuck(), HudConfig::setShowLuck));
+    protected void init() {
+        textLines.clear();
+        previewX = -1;
+        previewY = -1;
 
-        list.addHeader(Component.translatable("config.survival_elements.falling_trees"));
-        list.addBig(toggle("config.survival_elements.falling_trees.enabled",
-                FallingTreesConfig.enabled(), FallingTreesConfig::setEnabled));
-        list.addBig(toggle("config.survival_elements.falling_trees.crush_damage",
-                FallingTreesConfig.crushDamage(), FallingTreesConfig::setCrushDamage));
-        list.addBig(toggle("config.survival_elements.falling_trees.chain_reactions",
-                FallingTreesConfig.chainReactions(), FallingTreesConfig::setChainReactions));
-        list.addBig(toggle("config.survival_elements.falling_trees.sneak_disables",
-                FallingTreesConfig.sneakDisables(), FallingTreesConfig::setSneakDisables));
-        list.addBig(toggle("config.survival_elements.falling_trees.wet_wood",
-                FallingTreesConfig.wetWood(), FallingTreesConfig::setWetWood));
+        sidebarWidth = Math.clamp(width / 4, 108, 168);
+        sidebarX = 10;
+        sidebarButtonWidth = sidebarWidth - 20;
+        contentX = sidebarWidth + 24;
+        contentWidth = Math.max(120, width - contentX - 14);
+        contentBottom = height - 12;
+        columnCount = contentWidth >= 300
+                ? Math.clamp(Math.max(2, contentWidth / 170), 2, 4)
+                : 1;
+        columnWidth = Math.min(220, (contentWidth - GAP * (columnCount - 1)) / columnCount);
+        column = 0;
+        cursorY = CONTENT_TOP + CATEGORY_HEADER_HEIGHT - scroll;
 
-        list.addHeader(Component.translatable("config.survival_elements.addons"));
-        List<AddonInfo> addons = AddonLoader.addons();
-        if (addons.isEmpty()) {
-            Button empty = Button.builder(Component.translatable("config.survival_elements.no_addons"), button -> {
-            }).tooltip(Tooltip.create(Component.translatable("config.survival_elements.addon_hint"))).build();
-            empty.active = false;
-            list.addBig(empty);
+        addRenderableWidget(Button.builder(Component.translatable("screen.survival_elements.config.back"),
+                        button -> onClose())
+                .bounds(10, 10, 82, 20)
+                .tooltip(Tooltip.create(Component.translatable("screen.survival_elements.config.back.tooltip")))
+                .build());
+
+        int y = PANEL_TOP + 10;
+        for (Category value : Category.values()) {
+            Category target = value;
+            Component label = Component.literal((category == target ? "▶ " : "  ") + value.label().getString());
+            Button button = Button.builder(label, pressed -> {
+                        category = target;
+                        scroll = 0;
+                        rebuildWidgets();
+                    })
+                    .bounds(sidebarX, y, sidebarButtonWidth, SIDEBAR_BUTTON_HEIGHT)
+                    .tooltip(Tooltip.create(value.tooltip()))
+                    .build();
+            addRenderableWidget(button);
+            y += SIDEBAR_BUTTON_HEIGHT + SIDEBAR_BUTTON_GAP;
+        }
+
+        addRenderableWidget(Button.builder(Component.translatable("screen.survival_elements.config.check_updates"),
+                        button -> clickUrlAction(minecraft, this,
+                                URI.create("https://github.com/EastCation/survival-elements/releases/latest")))
+                .bounds(sidebarX, height - 30, sidebarButtonWidth, SIDEBAR_BUTTON_HEIGHT)
+                .tooltip(Tooltip.create(Component.translatable("screen.survival_elements.config.check_updates.tooltip")))
+                .build());
+
+        switch (category) {
+            case APPEARANCE -> buildAppearance();
+            case GAMEPLAY -> buildGameplay();
+            case VANILLA -> buildVanilla();
+            case OTHER -> buildOther();
+        }
+
+        contentHeight = cursorY - (CONTENT_TOP + CATEGORY_HEADER_HEIGHT - scroll);
+        if (column != 0) {
+            contentHeight += ROW;
+        }
+        if (scroll > 0 && contentHeight <= viewportHeight()) {
+            scroll = 0;
+            rebuildWidgets();
+        }
+    }
+
+    private void buildAppearance() {
+        section("screen.survival_elements.config.section.hud");
+
+        cycle("screen.survival_elements.config.hud_mode", new Boolean[]{false, true},
+                HudConfig.compatibilityMode(),
+                value -> Component.translatable(value
+                        ? "screen.survival_elements.config.hud_mode.compatible"
+                        : "screen.survival_elements.config.hud_mode.full"),
+                HudConfig::setCompatibilityMode);
+        cycle("screen.survival_elements.config.position", HudConfig.Position.values(),
+                HudConfig.position(), value -> Component.translatable(
+                        "screen.survival_elements.config.position." + value.name().toLowerCase()),
+                HudConfig::setPosition);
+        cycle("screen.survival_elements.config.layout", HudConfig.Layout.values(),
+                HudConfig.layout(), value -> Component.translatable(
+                        "screen.survival_elements.config.layout." + value.name().toLowerCase()),
+                HudConfig::setLayout);
+        cycle("screen.survival_elements.config.columns", new Integer[]{1, 2, 3, 4},
+                HudConfig.columns(), value -> Component.literal(Integer.toString(value)),
+                HudConfig::setColumns);
+        toggle("screen.survival_elements.config.hunger_blink", HudConfig.hungerBlink(),
+                HudConfig::setHungerBlink);
+
+        addPreview();
+
+        section("screen.survival_elements.config.section.effects");
+        toggle("screen.survival_elements.config.sanity_effects", HudConfig.sanityEffects(),
+                HudConfig::setSanityEffects);
+        toggle("screen.survival_elements.config.cellar_wind", HudConfig.cellarWind(),
+                HudConfig::setCellarWind);
+        toggle("screen.survival_elements.config.freezing_effect", HudConfig.freezingEffect(),
+                HudConfig::setFreezingEffect);
+        toggle("screen.survival_elements.config.heat_effect", HudConfig.heatEffect(),
+                HudConfig::setHeatEffect);
+
+        section("screen.survival_elements.config.section.visual");
+        toggle("screen.survival_elements.config.show_temperature", HudConfig.showTemperature(),
+                HudConfig::setShowTemperature);
+        toggle("screen.survival_elements.config.show_humidity", HudConfig.showHumidity(),
+                HudConfig::setShowHumidity);
+        toggle("screen.survival_elements.config.show_sanity", HudConfig.showSanity(),
+                HudConfig::setShowSanity);
+        toggle("screen.survival_elements.config.show_luck", HudConfig.showLuck(),
+                HudConfig::setShowLuck);
+    }
+
+    private void buildGameplay() {
+        section("screen.survival_elements.config.section.mechanics");
+        toggle("screen.survival_elements.config.mechanic.food_spoilage", MechanicsConfig.foodSpoilage(),
+                MechanicsConfig::setFoodSpoilage);
+        toggle("screen.survival_elements.config.mechanic.temperature", MechanicsConfig.temperature(),
+                MechanicsConfig::setTemperature);
+        toggle("screen.survival_elements.config.mechanic.ice_cellar", MechanicsConfig.iceCellar(),
+                MechanicsConfig::setIceCellar);
+        toggle("screen.survival_elements.config.mechanic.cold_storage", MechanicsConfig.coldStorage(),
+                MechanicsConfig::setColdStorage);
+        toggle("screen.survival_elements.config.mechanic.sanity", MechanicsConfig.sanity(),
+                MechanicsConfig::setSanity);
+        toggle("screen.survival_elements.config.mechanic.luck", MechanicsConfig.luck(),
+                MechanicsConfig::setLuck);
+
+        section("screen.survival_elements.config.section.falling_trees");
+        toggle("config.survival_elements.falling_trees.enabled", FallingTreesConfig.enabled(),
+                FallingTreesConfig::setEnabled);
+        toggle("config.survival_elements.falling_trees.crush_damage", FallingTreesConfig.crushDamage(),
+                FallingTreesConfig::setCrushDamage);
+        toggle("config.survival_elements.falling_trees.chain_reactions", FallingTreesConfig.chainReactions(),
+                FallingTreesConfig::setChainReactions);
+        toggle("config.survival_elements.falling_trees.sneak_disables", FallingTreesConfig.sneakDisables(),
+                FallingTreesConfig::setSneakDisables);
+        toggle("config.survival_elements.falling_trees.wet_wood", FallingTreesConfig.wetWood(),
+                FallingTreesConfig::setWetWood);
+    }
+
+    private void buildVanilla() {
+        section("screen.survival_elements.config.section.vanilla");
+        cycle("screen.survival_elements.config.subpage_style", new Boolean[]{true, false},
+                HudConfig.restyleVanillaScreens(),
+                value -> Component.translatable(value
+                        ? "screen.survival_elements.config.subpage_style.restyled"
+                        : "screen.survival_elements.config.subpage_style.vanilla"),
+                HudConfig::setRestyleVanillaScreens);
+        newLine();
+        action("screen.survival_elements.config.vanilla.video",
+                () -> open(new VideoSettingsScreen(this, minecraft, options)));
+        action("screen.survival_elements.config.vanilla.sound",
+                () -> open(new SoundOptionsScreen(this, options)));
+        action("screen.survival_elements.config.vanilla.controls",
+                () -> open(new ControlsScreen(this, options)));
+        action("screen.survival_elements.config.vanilla.language",
+                () -> open(new LanguageSelectScreen(this, options, minecraft.getLanguageManager())));
+        action("screen.survival_elements.config.vanilla.chat",
+                () -> open(new ChatOptionsScreen(this, options)));
+        action("screen.survival_elements.config.vanilla.resource_packs", this::openResourcePacks);
+        action("screen.survival_elements.config.vanilla.accessibility",
+                () -> open(new AccessibilityOptionsScreen(this, options)));
+        action("screen.survival_elements.config.vanilla.skin",
+                () -> open(new SkinCustomizationScreen(this, options)));
+        action("screen.survival_elements.config.vanilla.telemetry",
+                () -> open(new TelemetryInfoScreen(this, options)));
+        action("screen.survival_elements.config.vanilla.online",
+                () -> open(new OnlineOptionsScreen(this, options)));
+        action("screen.survival_elements.config.vanilla.credits",
+                () -> open(new CreditsAndAttributionScreen(this)));
+    }
+
+    private void buildOther() {
+        section("screen.survival_elements.config.section.addons");
+        action("screen.survival_elements.config.manage_addons",
+                () -> open(new AddonConfigScreen(this, options)));
+        action("screen.survival_elements.config.market", () -> {
+        });
+        action("screen.survival_elements.config.modpack", () -> {
+        });
+        action("screen.survival_elements.config.open_addons", this::openAddonFolder);
+        action("screen.survival_elements.config.addon_docs",
+                () -> clickUrlAction(minecraft, this,
+                        URI.create("https://docs.moerain.cn/survival-elements/addons.html")));
+
+        newLine();
+        section("screen.survival_elements.config.section.about");
+        textLines.add(new TextLine(Component.translatable("screen.survival_elements.config.version",
+                Platform.getMod(Survival_elements.MOD_ID).getVersion()), contentX, cursorY + 2, 0xFFC5CFE0));
+        cursorY += 18;
+        textLines.add(new TextLine(Component.literal("Minecraft 26.3 · Fabric / NeoForge"),
+                contentX, cursorY + 2, 0xFF8B98AA));
+        cursorY += 18;
+    }
+
+    private void addPreview() {
+        newLine();
+        line(Component.translatable("screen.survival_elements.config.preview"), 0xFF9FE7DF);
+        cursorY += 16;
+        previewX = contentX;
+        previewY = cursorY;
+        previewWidth = Math.min(224, contentWidth);
+        cursorY += 58;
+    }
+
+    /** A fixed heading for the selected category is drawn directly in extractRenderState. */
+
+    private void section(String key) {
+        newLine();
+        line(Component.literal("-> " + Component.translatable(key).getString()), 0xFFF0F5FD);
+        cursorY += 20;
+    }
+
+    private void line(Component text, int color) {
+        if (visible(cursorY, 10)) {
+            textLines.add(new TextLine(text, contentX, cursorY, color));
+        }
+    }
+
+    private void toggle(String key, boolean value, Consumer<Boolean> listener) {
+        boolean[] state = {value};
+        Button button = Button.builder(toggleText(key, state[0]), pressed -> {
+                    state[0] = !state[0];
+                    pressed.setMessage(toggleText(key, state[0]));
+                    listener.accept(state[0]);
+                })
+                .tooltip(Tooltip.create(Component.translatable(key + ".tooltip")))
+                .build();
+        addControl(button);
+    }
+
+    private <T> void cycle(String key, T[] values, T current, Function<T, Component> naming,
+                           Consumer<T> listener) {
+        int start = 0;
+        for (int i = 0; i < values.length; i++) {
+            if (values[i].equals(current)) {
+                start = i;
+                break;
+            }
+        }
+        int[] index = {start};
+        Button button = Button.builder(cycleText(key, naming.apply(values[start])), pressed -> {
+                    index[0] = (index[0] + 1) % values.length;
+                    pressed.setMessage(cycleText(key, naming.apply(values[index[0]])));
+                    listener.accept(values[index[0]]);
+                })
+                .tooltip(Tooltip.create(Component.translatable(key + ".tooltip")))
+                .build();
+        addControl(button);
+    }
+
+    private void action(String key, Runnable action) {
+        Button button = Button.builder(Component.translatable(key), pressed -> action.run())
+                .tooltip(Tooltip.create(Component.translatable(key + ".tooltip")))
+                .build();
+        if (key.endsWith(".market") || key.endsWith(".modpack")) {
+            button.active = false;
+        }
+        addControl(button);
+    }
+
+    private void addControl(AbstractWidget widget) {
+        int x = contentX + column * (columnWidth + GAP);
+        boolean shown = visible(cursorY, 20);
+        // Note: setRectangle is (width, height, x, y) in this version, unlike
+        // the (x, y, width, height) ordering used by Button.Builder#bounds.
+        widget.setRectangle(columnWidth, 20, x, cursorY);
+        if (shown) {
+            addRenderableWidget(widget);
+        }
+        column++;
+        if (column >= columnCount) {
+            column = 0;
+            cursorY += ROW;
+        }
+    }
+
+    private void newLine() {
+        if (column != 0) {
+            column = 0;
+            cursorY += ROW;
+        }
+    }
+
+    private boolean visible(int y, int height) {
+        return y >= CONTENT_TOP + CATEGORY_HEADER_HEIGHT - 2 && y + height <= contentBottom + 2;
+    }
+
+    private int viewportHeight() {
+        return contentBottom - (CONTENT_TOP + CATEGORY_HEADER_HEIGHT);
+    }
+
+    private static Component toggleText(String key, boolean value) {
+        return cycleText(key, Component.translatable(value
+                ? "screen.survival_elements.config.on"
+                : "screen.survival_elements.config.off"));
+    }
+
+    private static Component cycleText(String key, Component value) {
+        return Component.translatable(key, value);
+    }
+
+    private void open(Screen screen) {
+        minecraft.gui.setScreen(screen);
+    }
+
+    private void openResourcePacks() {
+        minecraft.gui.setScreen(new PackSelectionScreen(minecraft.getResourcePackRepository(), repository -> {
+            options.updateResourcePacks(repository);
+            minecraft.gui.setScreen(this);
+        }, minecraft.getResourcePackDirectory(), Component.translatable("resourcePack.title")));
+    }
+
+    private void openAddonFolder() {
+        try {
+            Desktop.getDesktop().open(AddonLoader.directory().toFile());
+        } catch (IOException | UnsupportedOperationException error) {
+            Survival_elements.LOGGER.warn("Could not open the SE add-on folder", error);
+        }
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        graphics.fill(6, PANEL_TOP, sidebarWidth + 4, height - 8, 0x66101820);
+        graphics.fill(sidebarWidth + 12, PANEL_TOP, width - 6, height - 8, 0x44101820);
+        graphics.fill(6, HEADER_BOTTOM, width - 6, HEADER_BOTTOM + 1, 0xAA8B98AA);
+        graphics.fill(6, PANEL_TOP, sidebarWidth + 4, PANEL_TOP + 1, 0x558B98AA);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+        Component title = Component.translatable("screen.survival_elements.config");
+        Component subtitle = Component.translatable("screen.survival_elements.config.subtitle");
+        int titleWidth = font.width(title);
+        int subtitleWidth = font.width(subtitle);
+        int titleX = Math.max(100, width - 14 - titleWidth - 14 - subtitleWidth);
+        graphics.text(font, title, titleX, 15, 0xFFF0F5FD, true);
+        graphics.text(font, subtitle, titleX + titleWidth + 14, 15, 0xFF9FE7DF, false);
+
+        graphics.text(font, Component.literal("▶ " + category.label().getString()), contentX, CONTENT_TOP, 0xFFF0F5FD, true);
+        graphics.fill(contentX, CONTENT_TOP + 16, contentX + contentWidth, CONTENT_TOP + 17, 0x55A8B2C1);
+
+        for (TextLine line : textLines) {
+            graphics.text(font, line.text(), line.x(), line.y(), line.color(), false);
+        }
+        if (category == Category.APPEARANCE) {
+            drawPreview(graphics);
+        }
+        graphics.text(font, Component.translatable("screen.survival_elements.config.version",
+                Platform.getMod(Survival_elements.MOD_ID).getVersion()), 12, height - 44, 0xFF8B98AA, false);
+        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private void drawPreview(GuiGraphicsExtractor graphics) {
+        if (previewX < 0 || previewY < 0 || !visible(previewY, 54)) {
             return;
         }
-
-        for (AddonInfo addon : addons) {
-            boolean[] enabled = {addon.enabled()};
-            Button button = Button.builder(label(addon, enabled[0]), pressed -> {
-                enabled[0] = !enabled[0];
-                AddonLoader.setAddonEnabled(addon.id(), enabled[0]);
-                pressed.setMessage(label(addon, enabled[0]));
-            }).tooltip(Tooltip.create(Component.translatable("config.survival_elements.addon_restart"))).build();
-            list.addBig(button);
+        graphics.fill(previewX - 4, previewY - 3, previewX + previewWidth + 4, previewY + 53, 0x55101820);
+        graphics.fill(previewX - 4, previewY - 3, previewX + previewWidth + 4, previewY - 2, 0x556E7F96);
+        int barWidth = Math.min(132, previewWidth - 26);
+        int y = previewY + 5;
+        if (HudConfig.showTemperature()) {
+            drawMiniBar(graphics, previewX + 4, y, barWidth, 0.72f, 0xFF487854, "A");
+            y += 12;
+        }
+        if (HudConfig.showSanity()) {
+            drawMiniBar(graphics, previewX + 4, y, barWidth, 0.58f, 0xFF6E8E6A, "B");
+            y += 12;
+        }
+        if (HudConfig.showHumidity()) {
+            drawMiniBar(graphics, previewX + 4, y, barWidth, 0.44f, 0xFF306EAE, "C");
+            y += 12;
+        }
+        if (!HudConfig.compatibilityMode()) {
+            graphics.text(font, Component.literal("♥♥♥♥♥♥♥♥♥♥"), previewX + 6, y + 1, 0xFFC0392B, false);
+        } else {
+            graphics.text(font, Component.literal("…"), previewX + 6, y + 1, 0xFF8B98AA, false);
         }
     }
 
-    private static OptionInstance<Boolean> toggle(String key, boolean initial,
-                                                  OptionInstance.ValueUpdateListener<Boolean> listener) {
-        return OptionInstance.createBoolean(key, initial, listener);
+    private static void drawMiniBar(GuiGraphicsExtractor graphics, int x, int y, int width, float fill,
+                                    int color, String label) {
+        graphics.text(Minecraft.getInstance().font, label, x, y, 0xFFC5CFE0, false);
+        int start = x + 12;
+        graphics.fill(start, y, start + width, y + 7, 0xCC181818);
+        graphics.fill(start + 1, y + 1, start + 1 + Math.round((width - 2) * fill), y + 6, color);
     }
 
-    private static Component label(AddonInfo addon, boolean enabled) {
-        Component status = Component.translatable(enabled
-                ? "config.survival_elements.enabled"
-                : "config.survival_elements.disabled");
-        return Component.translatable("config.survival_elements.addon_button",
-                addon.name(), addon.version(), status);
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (mouseX < contentX || mouseX > contentX + contentWidth) {
+            return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        }
+        int max = Math.max(0, contentHeight - viewportHeight());
+        if (max == 0) {
+            return false;
+        }
+        int next = Math.clamp(scroll - (int) Math.signum(scrollY) * ROW, 0, max);
+        if (next != scroll) {
+            scroll = next;
+            rebuildWidgets();
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public void onClose() {
+        Screen target = lastScreen;
+        while (target instanceof OptionsScreen optionsScreen) {
+            target = optionsScreen.getLastScreen();
+        }
+        minecraft.gui.setScreen(target);
+    }
+
+    private enum Category {
+        APPEARANCE("screen.survival_elements.config.category.appearance"),
+        GAMEPLAY("screen.survival_elements.config.category.gameplay"),
+        VANILLA("screen.survival_elements.config.category.vanilla"),
+        OTHER("screen.survival_elements.config.category.other");
+
+        private final String key;
+
+        Category(String key) {
+            this.key = key;
+        }
+
+        private Component label() {
+            return Component.translatable(key);
+        }
+
+        private Component tooltip() {
+            return Component.translatable(key + ".tooltip");
+        }
+    }
+
+    private record TextLine(Component text, int x, int y, int color) {
     }
 }

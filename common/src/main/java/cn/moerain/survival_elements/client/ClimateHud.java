@@ -16,6 +16,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public final class ClimateHud {
@@ -23,6 +25,9 @@ public final class ClimateHud {
     private static final int MAX_ADDON_ROWS_PER_SIDE = 4;
     private static final int BAR_WIDTH = 81;
     private static final int BAR_HEIGHT = 11;
+    private static final int GAP_X = 4;
+    private static final int GAP_Y = 2;
+    private static final int MARGIN = 4;
     private static final int HEALTH_COLOR = 0xFFC0392B;
     private static final int ABSORPTION_COLOR = 0xFF3D7DFF;
     private static final int HUNGER_COLOR = 0xFF946839;
@@ -43,23 +48,23 @@ public final class ClimateHud {
         return player;
     }
 
+    /**
+     * Height reserved below the vanilla status bars. Top-anchored layouts do not
+     * reserve anything because they do not share the bottom status area.
+     */
     public static int height() {
-        LocalPlayer player = visiblePlayer();
-        if (player == null || ((PlayerClimate) player).survivalElements$getClimate() == null) {
+        if (!HudConfig.position().bottom()) {
             return 0;
         }
-        int leftAddons = 0;
-        int rightAddons = 0;
-        for (HudBar bar : AddonRegistry.hudBars()) {
-            if (bar.side() == HudSide.LEFT) {
-                leftAddons++;
-            } else {
-                rightAddons++;
-            }
+        LocalPlayer player = visiblePlayer();
+        if (player == null) {
+            return 0;
         }
-        int left = baseRows(HudSide.LEFT) + Math.min(MAX_ADDON_ROWS_PER_SIDE, leftAddons);
-        int right = baseRows(HudSide.RIGHT) + Math.min(MAX_ADDON_ROWS_PER_SIDE, rightAddons);
-        return ROW_HEIGHT * Math.max(left, right);
+        ClimateState climate = ((PlayerClimate) player).survivalElements$getClimate();
+        if (climate == null) {
+            return 0;
+        }
+        return gridHeight(bars(player, climate).size());
     }
 
     /**
@@ -72,15 +77,7 @@ public final class ClimateHud {
                 && ((PlayerClimate) player).survivalElements$getClimate() != null;
     }
 
-    private static int baseRows(HudSide side) {
-        int vanillaRows = HudConfig.compatibilityMode() ? 0 : 1;
-        if (side == HudSide.LEFT) {
-            return vanillaRows * 2 + (HudConfig.showTemperature() ? 1 : 0) + (HudConfig.showSanity() ? 1 : 0);
-        }
-        return vanillaRows * 2 + (HudConfig.showHumidity() ? 1 : 0) + (HudConfig.showLuck() ? 1 : 0);
-    }
-
-    public static void extract(GuiGraphicsExtractor graphics, int y, HudSide side) {
+    public static void extract(GuiGraphicsExtractor graphics, int bottomTop) {
         LocalPlayer player = visiblePlayer();
         if (player == null) {
             return;
@@ -89,63 +86,128 @@ public final class ClimateHud {
         if (climate == null) {
             return;
         }
-        int x = graphics.guiWidth() / 2 + (side == HudSide.LEFT ? -91 : 10);
-        SanityState sanity = SanitySystem.state(player);
-        int row = 0;
-        if (side == HudSide.LEFT) {
-            if (!HudConfig.compatibilityMode()) {
-                extractHealth(graphics, x, y, player);
-                row++;
-                extractArmor(graphics, x, y - row * ROW_HEIGHT, player);
-                row++;
-            }
-            if (HudConfig.showTemperature()) {
-                extractTemperature(graphics, x, y - row * ROW_HEIGHT, climate);
-                row++;
-            }
-            if (HudConfig.showSanity()) {
-                if (sanity.isSynced()) {
-                    float value = sanity.value();
-                    extractBar(graphics, x, y - row * ROW_HEIGHT, value / 100.0f, SanityStage.at(value).color(),
-                            Component.translatable("hud.survival_elements.sanity", (int) value));
-                }
-                row++;
-            }
-        } else {
-            if (!HudConfig.compatibilityMode()) {
-                extractHunger(graphics, x, y, player);
-                row++;
-                extractOxygen(graphics, x, y - row * ROW_HEIGHT, player);
-                row++;
-            }
-            if (HudConfig.showHumidity()) {
-                Component humidity = Component.translatable("hud.survival_elements.humidity",
-                        Math.round(climate.humidity() * 100));
-                extractBar(graphics, x, y - row * ROW_HEIGHT, climate.humidity(), 0xFF306EAE, humidity);
-                row++;
-            }
-            if (HudConfig.showLuck()) {
-                float luck = SurvivalElementsApi.getLuck(player);
-                extractBar(graphics, x, y - row * ROW_HEIGHT, luck / 100.0f, 0xFF816B2D,
-                        Component.translatable("hud.survival_elements.luck", Math.round(luck)));
-                row++;
-            }
+        List<Bar> bars = bars(player, climate);
+        int count = bars.size();
+        if (count == 0) {
+            return;
         }
 
-        int limit = row + MAX_ADDON_ROWS_PER_SIDE;
-        for (HudBar bar : AddonRegistry.hudBars()) {
-            if (bar.side() != side) {
-                continue;
+        int columns = Math.min(HudConfig.columns(), count);
+        int rows = Math.ceilDiv(count, columns);
+        int gridWidth = columns * BAR_WIDTH + (columns - 1) * GAP_X;
+        HudConfig.Position position = HudConfig.position();
+        int originX = position.right() ? graphics.guiWidth() - gridWidth - MARGIN : MARGIN;
+        // bottomTop is the y coordinate of the top of the band reserved above the
+        // vanilla status bars, so bottom-anchored bars never cover the hotbar.
+        int originY = position.bottom() ? bottomTop : MARGIN;
+
+        for (int index = 0; index < count; index++) {
+            int column;
+            int row;
+            if (HudConfig.layout() == HudConfig.Layout.VERTICAL) {
+                column = index / rows;
+                row = index % rows;
+            } else {
+                column = index % columns;
+                row = index / columns;
             }
-            if (row >= limit) {
-                break;
-            }
-            extractAddon(graphics, x, y - row * ROW_HEIGHT, player, climate, bar);
-            row++;
+            int x = originX + column * (BAR_WIDTH + GAP_X);
+            int y = originY + row * (BAR_HEIGHT + GAP_Y);
+            drawBar(graphics, x, y, bars.get(index));
         }
     }
 
-    private static void extractTemperature(GuiGraphicsExtractor graphics, int x, int y, ClimateState state) {
+    private static int gridHeight(int count) {
+        if (count <= 0) {
+            return 0;
+        }
+        int columns = Math.min(HudConfig.columns(), count);
+        int rows = Math.ceilDiv(count, columns);
+        return rows * BAR_HEIGHT + (rows - 1) * GAP_Y;
+    }
+
+    private static List<Bar> bars(LocalPlayer player, ClimateState climate) {
+        List<Bar> bars = new ArrayList<>();
+        SanityState sanity = SanitySystem.state(player);
+        if (!HudConfig.compatibilityMode()) {
+            bars.add(healthBar(player));
+            bars.add(armorBar(player));
+        }
+        if (HudConfig.showTemperature()) {
+            bars.add(temperatureBar(climate));
+        }
+        if (HudConfig.showSanity() && sanity.isSynced()) {
+            float value = sanity.value();
+            bars.add(new Bar(value / 100.0f, SanityStage.at(value).color(),
+                    Component.translatable("hud.survival_elements.sanity", (int) value), false));
+        }
+        if (!HudConfig.compatibilityMode()) {
+            bars.add(hungerBar(player));
+            bars.add(oxygenBar(player));
+        }
+        if (HudConfig.showHumidity()) {
+            bars.add(new Bar(climate.humidity(), 0xFF306EAE,
+                    Component.translatable("hud.survival_elements.humidity", Math.round(climate.humidity() * 100)),
+                    false));
+        }
+        if (HudConfig.showLuck()) {
+            float luck = SurvivalElementsApi.getLuck(player);
+            bars.add(new Bar(luck / 100.0f, 0xFF816B2D,
+                    Component.translatable("hud.survival_elements.luck", Math.round(luck)), false));
+        }
+
+        int left = 0;
+        int right = 0;
+        for (HudBar bar : AddonRegistry.hudBars()) {
+            if (bar.side() == HudSide.LEFT) {
+                if (left++ < MAX_ADDON_ROWS_PER_SIDE) {
+                    bars.add(addonBar(player, climate, bar));
+                }
+            } else if (right++ < MAX_ADDON_ROWS_PER_SIDE) {
+                bars.add(addonBar(player, climate, bar));
+            }
+        }
+        return bars;
+    }
+
+    private static Bar healthBar(LocalPlayer player) {
+        float maxHealth = Math.max(1.0f, player.getMaxHealth());
+        float health = Math.max(0.0f, player.getHealth());
+        float absorption = Math.max(0.0f, player.getAbsorptionAmount());
+        float capacity = maxHealth + absorption;
+        float healthFill = Math.clamp(health / capacity, 0.0f, 1.0f);
+        float absorptionFill = Math.clamp(absorption / capacity, 0.0f, 1.0f - healthFill);
+        String value = absorption > 0.0f
+                ? String.format(Locale.ROOT, "%.0f+%.0f", health, absorption)
+                : String.format(Locale.ROOT, "%.0f/%.0f", health, maxHealth);
+        return new Bar(healthFill, HEALTH_COLOR, absorptionFill, ABSORPTION_COLOR,
+                Component.translatable("hud.survival_elements.health", value), false);
+    }
+
+    private static Bar hungerBar(LocalPlayer player) {
+        int food = Math.clamp(player.getFoodData().getFoodLevel(), 0, 20);
+        float saturation = Math.clamp(player.getFoodData().getSaturationLevel(), 0.0f, 20.0f);
+        return new Bar(food / 20.0f, HUNGER_COLOR, saturation / 20.0f, SATURATION_COLOR,
+                Component.translatable("hud.survival_elements.hunger", food,
+                        String.format(Locale.ROOT, "%.1f", saturation)),
+                HudConfig.hungerBlink() && food <= 6);
+    }
+
+    private static Bar armorBar(LocalPlayer player) {
+        int armor = Math.clamp(player.getArmorValue(), 0, 20);
+        return new Bar(armor / 20.0f, ARMOR_COLOR,
+                Component.translatable("hud.survival_elements.armor", armor), false);
+    }
+
+    private static Bar oxygenBar(LocalPlayer player) {
+        int maxAir = Math.max(1, player.getMaxAirSupply());
+        int air = Math.clamp(player.getAirSupply(), 0, maxAir);
+        int percent = Math.round(air * 100.0f / maxAir);
+        return new Bar(air / (float) maxAir, OXYGEN_COLOR,
+                Component.translatable("hud.survival_elements.oxygen", percent), false);
+    }
+
+    private static Bar temperatureBar(ClimateState state) {
         float temperature = state.temperature();
         String label = "hud.survival_elements.temperature";
         int color = 0xFF487854;
@@ -169,57 +231,10 @@ public final class ClimateHud {
         if (state.hasHold() && !state.isFreezing() && !state.hasHeatstroke()) {
             text = text.copy().append(Component.translatable("hud.survival_elements.hold", state.holdSeconds()));
         }
-        extractBar(graphics, x, y, fill, color, text);
+        return new Bar(fill, color, text, false);
     }
 
-    private static void extractHealth(GuiGraphicsExtractor graphics, int x, int y, LocalPlayer player) {
-        float maxHealth = Math.max(1.0f, player.getMaxHealth());
-        float health = Math.max(0.0f, player.getHealth());
-        float absorption = Math.max(0.0f, player.getAbsorptionAmount());
-        float capacity = maxHealth + absorption;
-        float healthFill = Math.clamp(health / capacity, 0.0f, 1.0f);
-        float absorptionFill = Math.clamp(absorption / capacity, 0.0f, 1.0f - healthFill);
-        String value = absorption > 0.0f
-                ? String.format(Locale.ROOT, "%.0f+%.0f", health, absorption)
-                : String.format(Locale.ROOT, "%.0f/%.0f", health, maxHealth);
-        extractBar(graphics, x, y, healthFill, HEALTH_COLOR, absorptionFill, ABSORPTION_COLOR,
-                Component.translatable("hud.survival_elements.health", value));
-    }
-
-    private static void extractHunger(GuiGraphicsExtractor graphics, int x, int y, LocalPlayer player) {
-        int food = Math.clamp(player.getFoodData().getFoodLevel(), 0, 20);
-        float saturation = Math.clamp(player.getFoodData().getSaturationLevel(), 0.0f, 20.0f);
-        if (!drawBar(graphics, x, y, food / 20.0f, HUNGER_COLOR, 0.0f, 0)) {
-            return;
-        }
-        int inner = BAR_WIDTH - 2;
-        int saturationWidth = Math.round(inner * saturation / 20.0f);
-        if (saturationWidth > 0) {
-            graphics.fill(x + 1, y + BAR_HEIGHT - 3, x + 1 + saturationWidth, y + BAR_HEIGHT - 1,
-                    SATURATION_COLOR);
-        }
-        graphics.centeredText(Minecraft.getInstance().font,
-                Component.translatable("hud.survival_elements.hunger", food,
-                        String.format(Locale.ROOT, "%.1f", saturation)),
-                x + BAR_WIDTH / 2, y + 2, 0xFFFFFFFF);
-    }
-
-    private static void extractArmor(GuiGraphicsExtractor graphics, int x, int y, LocalPlayer player) {
-        int armor = Math.clamp(player.getArmorValue(), 0, 20);
-        extractBar(graphics, x, y, armor / 20.0f, ARMOR_COLOR,
-                Component.translatable("hud.survival_elements.armor", armor));
-    }
-
-    private static void extractOxygen(GuiGraphicsExtractor graphics, int x, int y, LocalPlayer player) {
-        int maxAir = Math.max(1, player.getMaxAirSupply());
-        int air = Math.clamp(player.getAirSupply(), 0, maxAir);
-        int percent = Math.round(air * 100.0f / maxAir);
-        extractBar(graphics, x, y, air / (float) maxAir, OXYGEN_COLOR,
-                Component.translatable("hud.survival_elements.oxygen", percent));
-    }
-
-    private static void extractAddon(GuiGraphicsExtractor graphics, int x, int y, LocalPlayer player,
-                                     ClimateState climate, HudBar bar) {
+    private static Bar addonBar(LocalPlayer player, ClimateState climate, HudBar bar) {
         float fill = switch (bar.stat()) {
             case TEMPERATURE -> (climate.temperature() - ClimateState.MIN_TEMPERATURE)
                     / (ClimateState.MAX_TEMPERATURE - ClimateState.MIN_TEMPERATURE);
@@ -238,42 +253,34 @@ public final class ClimateHud {
             default -> Integer.toString(Math.round(Math.clamp(fill, 0.0f, 1.0f) * 100));
         };
         String label = Minecraft.getInstance().font.plainSubstrByWidth(bar.label(), BAR_WIDTH - 36);
-        extractBar(graphics, x, y, Math.clamp(fill, 0.0f, 1.0f), 0xFF000000 | bar.rgb(),
-                Component.literal(label + " " + value));
+        return new Bar(Math.clamp(fill, 0.0f, 1.0f), 0xFF000000 | bar.rgb(),
+                Component.literal(label + " " + value), false);
     }
 
-    private static void extractBar(GuiGraphicsExtractor graphics, int x, int y, float fill, int color, Component text) {
-        extractBar(graphics, x, y, fill, color, 0.0f, 0, text);
-    }
-
-    private static void extractBar(GuiGraphicsExtractor graphics, int x, int y, float fill, int color,
-                                   float extensionFill, int extensionColor, Component text) {
-        if (!drawBar(graphics, x, y, fill, color, extensionFill, extensionColor)) {
-            return;
+    private static void drawBar(GuiGraphicsExtractor graphics, int x, int y, Bar bar) {
+        if (bar.blink() && (System.currentTimeMillis() / 350L) % 2L == 0L) {
+            graphics.fill(x - 1, y - 1, x + BAR_WIDTH + 1, y + BAR_HEIGHT + 1, 0xFFFF5555);
         }
-        graphics.centeredText(Minecraft.getInstance().font, text, x + BAR_WIDTH / 2, y + 2, 0xFFFFFFFF);
-    }
-
-    private static boolean drawBar(GuiGraphicsExtractor graphics, int x, int y, float fill, int color,
-                                   float extensionFill, int extensionColor) {
-        if (y < 0 || x < 0 || x + BAR_WIDTH > graphics.guiWidth()) {
-            return false;
-        }
-
         graphics.fill(x, y, x + BAR_WIDTH, y + BAR_HEIGHT, 0xE0181818);
         graphics.fill(x + 1, y + 1, x + BAR_WIDTH - 1, y + BAR_HEIGHT - 1, 0xE0353535);
         int inner = BAR_WIDTH - 2;
-        int filledWidth = Math.round(inner * Math.clamp(fill, 0.0f, 1.0f));
+        int filledWidth = Math.round(inner * Math.clamp(bar.fill(), 0.0f, 1.0f));
         if (filledWidth > 0) {
-            graphics.fill(x + 1, y + 1, x + 1 + filledWidth, y + BAR_HEIGHT - 1, color);
+            graphics.fill(x + 1, y + 1, x + 1 + filledWidth, y + BAR_HEIGHT - 1, bar.color());
         }
-        if (extensionFill > 0.0f) {
+        if (bar.extensionFill() > 0.0f) {
             int start = x + 1 + filledWidth;
-            int end = x + 1 + Math.round(inner * Math.clamp(fill + extensionFill, 0.0f, 1.0f));
+            int end = x + 1 + Math.round(inner * Math.clamp(bar.fill() + bar.extensionFill(), 0.0f, 1.0f));
             if (end > start) {
-                graphics.fill(start, y + 1, end, y + BAR_HEIGHT - 1, extensionColor);
+                graphics.fill(start, y + 1, end, y + BAR_HEIGHT - 1, bar.extensionColor());
             }
         }
-        return true;
+        graphics.centeredText(Minecraft.getInstance().font, bar.text(), x + BAR_WIDTH / 2, y + 2, 0xFFFFFFFF);
+    }
+
+    private record Bar(float fill, int color, float extensionFill, int extensionColor, Component text, boolean blink) {
+        private Bar(float fill, int color, Component text, boolean blink) {
+            this(fill, color, 0.0f, 0, text, blink);
+        }
     }
 }

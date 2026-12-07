@@ -2,6 +2,7 @@ package cn.moerain.survival_elements.climate;
 
 import cn.moerain.survival_elements.Survival_elements;
 import cn.moerain.survival_elements.client.ClientToastHook;
+import cn.moerain.survival_elements.config.MechanicsConfig;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
@@ -60,16 +61,19 @@ public final class ClimateSystem {
         }
 
         ServerLevel level = serverPlayer.level();
-        IceCellar.Scan cellar = IceCellar.scan(serverPlayer, level);
-        ClimateState state = currentState(player).step(
-                ClimateEnvironment.sample(serverPlayer, level, cellar != null && cellar.valid()),
-                ArmorProtection.wornBy(player), UPDATE_INTERVAL);
-        setAndSync(serverPlayer, state);
+        IceCellar.Scan cellar = MechanicsConfig.iceCellar() ? IceCellar.scan(serverPlayer, level) : null;
+        ClimateState state = currentState(player);
+        if (MechanicsConfig.temperature()) {
+            state = state.step(
+                    ClimateEnvironment.sample(serverPlayer, level, cellar != null && cellar.valid()),
+                    ArmorProtection.wornBy(player), UPDATE_INTERVAL);
+            setAndSync(serverPlayer, state);
+        }
 
         if (cellar != null) {
             IceCellar.maintain(serverPlayer, level, cellar);
         }
-        if (player.tickCount % DAMAGE_INTERVAL == 0) {
+        if (MechanicsConfig.temperature() && player.tickCount % DAMAGE_INTERVAL == 0) {
             if (state.isFreezing()) {
                 serverPlayer.hurtServer(level, level.damageSources().freeze(), 1.0f);
             } else if (state.hasHeatstroke()) {
@@ -90,7 +94,7 @@ public final class ClimateSystem {
      * the collapse and the fresh wood warm the player a little.
      */
     public static void warm(ServerPlayer player, float degrees) {
-        if (!Float.isFinite(degrees) || degrees <= 0.0f) {
+        if (!MechanicsConfig.temperature() || !Float.isFinite(degrees) || degrees <= 0.0f) {
             return;
         }
         ClimateState state = currentState(player);
@@ -109,6 +113,9 @@ public final class ClimateSystem {
      * environment simulation resumes.
      */
     public static void drink(ServerPlayer player, boolean warm) {
+        if (!MechanicsConfig.temperature()) {
+            return;
+        }
         ClimateState state = currentState(player);
         float target;
         if (warm) {

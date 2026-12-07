@@ -37,7 +37,7 @@
 
 1. 安装对应加载器的 Minecraft 26.3 与 Architectury API。
 2. Fabric 还需要 Fabric API；NeoForge 不需要额外前置。
-3. 把 `SurvivalElements-fabric-1.2.2.jar` 或 `SurvivalElements-neoforge-1.2.2.jar` 放进 `mods/`。
+3. 把 `SurvivalElements-fabric-1.2.3.jar` 或 `SurvivalElements-neoforge-1.2.3.jar` 放进 `mods/`。
 4. 设置页可以从原版选项、Fabric Mod Menu 或 NeoForge 模组列表进入。
 5. 想要食物腐烂，再把发布页的 `FoodSpoilage-1.0.0.zip` 放进 `se/`。
 
@@ -46,8 +46,11 @@
 ## 配置
 
 - `config/survival-elements/config.json`：HUD 显示项与兼容模式。
+- `config/survival-elements/mechanics.json`：食物腐烂、体温、冰窖、冷藏、理智与幸运的总开关。
 - `config/survival-elements/addons.json`：扩展禁用列表与加载顺序。
 - `config/survival-elements/falling_trees.json`：倒树总开关、压伤、连锁、潜行单格和湿木。
+
+以上开关都可以在游戏内的“生存要素”设置页里直接切换，修改会立即生效。
 
 完整扩展包格式与 JavaScript API 见 [docs/se-addons.md](docs/se-addons.md)。
 

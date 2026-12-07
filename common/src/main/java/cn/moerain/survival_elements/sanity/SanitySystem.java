@@ -2,6 +2,7 @@ package cn.moerain.survival_elements.sanity;
 
 import cn.moerain.survival_elements.Survival_elements;
 import cn.moerain.survival_elements.addon.AddonRegistry;
+import cn.moerain.survival_elements.config.MechanicsConfig;
 import cn.moerain.survival_elements.luck.LuckSystem;
 import dev.architectury.event.events.common.EntityEvent;
 import dev.architectury.event.events.common.PlayerEvent;
@@ -56,6 +57,9 @@ public final class SanitySystem {
     }
 
     public static float addSanity(ServerPlayer player, float change) {
+        if (!MechanicsConfig.sanity()) {
+            return state(player).value();
+        }
         if (!Float.isFinite(change)) {
             throw new IllegalArgumentException("Sanity change must be finite");
         }
@@ -91,6 +95,9 @@ public final class SanitySystem {
     }
 
     private static void tickPlayer(Player player) {
+        if (!MechanicsConfig.sanity()) {
+            return;
+        }
         if (!(player instanceof ServerPlayer serverPlayer) || serverPlayer.connection == null || !player.isAlive()) {
             return;
         }

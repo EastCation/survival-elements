@@ -5,7 +5,9 @@
   "minVersion": "0.8",
   "client": [
     "HudMixin",
-    "CameraMixin"
+    "CameraMixin",
+    "ScreenShellMixin",
+    "OptionsSubScreenShellMixin"
   ],
   "mixins": [
     "PlayerClimateMixin",
