@@ -3,7 +3,7 @@
 **生存要素（Survival Elements）** 是面向 Minecraft **26.3** 的生存向模组，同时支持 **Fabric** 与 **NeoForge**。本页面向扩展开发者，介绍可用的扩展方式、数据与配置位置，以及各模块的行为约定。
 
 !!! info "玩家安装说明"
-    普通玩家请直接从 [GitHub Releases](https://github.com/EastCation/survival-elements/releases) 或 [Modrinth](https://modrinth.com/mod/survival-elements) 下载对应加载器的 JAR。当前版本为 **1.2.0**。
+    普通玩家请直接从 [GitHub Releases](https://github.com/EastCation/survival-elements/releases) 或 [Modrinth](https://modrinth.com/mod/survival-elements) 下载对应加载器的 JAR。当前版本为 **1.2.1**。
 
 ## 环境要求
 

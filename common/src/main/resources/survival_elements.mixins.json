@@ -10,6 +10,7 @@
   "mixins": [
     "PlayerClimateMixin",
     "ServerPlayerMixin",
+    "UseRemainderMixin",
     "BlockMixin",
     "BuiltInPackSourceMixin",
     "DisplayInvoker",

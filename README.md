@@ -36,7 +36,7 @@
 
 1. 安装对应加载器的 Minecraft 26.3 与 Architectury API。
 2. Fabric 还需要 Fabric API；NeoForge 不需要额外前置。
-3. 把 `SurvivalElements-fabric-1.2.0.jar` 或 `SurvivalElements-neoforge-1.2.0.jar` 放进 `mods/`。
+3. 把 `SurvivalElements-fabric-1.2.1.jar` 或 `SurvivalElements-neoforge-1.2.1.jar` 放进 `mods/`。
 4. 设置页可以从原版选项、Fabric Mod Menu 或 NeoForge 模组列表进入。
 
 专用服务器只需安装服务端对应的 JAR；扩展包需要同时放进客户端和服务端的 `se/` 才会同步资源与脚本。
