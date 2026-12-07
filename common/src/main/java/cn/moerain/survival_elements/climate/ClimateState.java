@@ -3,7 +3,7 @@ package cn.moerain.survival_elements.climate;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-public record ClimateState(float temperature, float humidity) {
+public record ClimateState(float temperature, float humidity, float holdTemperature, int holdTicks, boolean warmHold) {
     public static final float MIN_TEMPERATURE = 28.0f;
     public static final float MAX_TEMPERATURE = 46.0f;
     public static final float NORMAL_TEMPERATURE = 37.0f;
@@ -13,17 +13,41 @@ public record ClimateState(float temperature, float humidity) {
 
     public static final Codec<ClimateState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.FLOAT.optionalFieldOf("temperature", NORMAL_TEMPERATURE).forGetter(ClimateState::temperature),
-            Codec.FLOAT.optionalFieldOf("humidity", 0.0f).forGetter(ClimateState::humidity)
+            Codec.FLOAT.optionalFieldOf("humidity", 0.0f).forGetter(ClimateState::humidity),
+            Codec.FLOAT.optionalFieldOf("hold_temperature", 0.0f).forGetter(ClimateState::holdTemperature),
+            Codec.INT.optionalFieldOf("hold_ticks", 0).forGetter(ClimateState::holdTicks),
+            Codec.BOOL.optionalFieldOf("warm_hold", false).forGetter(ClimateState::warmHold)
     ).apply(instance, ClimateState::new));
+
+    public ClimateState(float temperature, float humidity) {
+        this(temperature, humidity, 0.0f, 0, false);
+    }
 
     public ClimateState {
         temperature = Float.isFinite(temperature)
                 ? Math.clamp(temperature, MIN_TEMPERATURE, MAX_TEMPERATURE) : NORMAL_TEMPERATURE;
         humidity = Float.isFinite(humidity) ? Math.clamp(humidity, 0.0f, 1.0f) : 0.0f;
+        holdTicks = Math.max(0, holdTicks);
+        if (holdTicks > 0) {
+            holdTemperature = Float.isFinite(holdTemperature)
+                    ? Math.clamp(holdTemperature, MIN_TEMPERATURE, MAX_TEMPERATURE) : temperature;
+            temperature = holdTemperature;
+        } else {
+            holdTemperature = 0.0f;
+            warmHold = false;
+        }
     }
 
-    ClimateState step(ClimateEnvironment environment, ArmorProtection protection) {
+    ClimateState step(ClimateEnvironment environment, ArmorProtection protection, int elapsedTicks) {
         float nextHumidity = Math.clamp(humidity + humidityChange(environment) + environment.humidityOffset(), 0.0f, 1.0f);
+
+        if (holdTicks > 0) {
+            int remaining = holdTicks - Math.max(1, elapsedTicks);
+            if (remaining > 0) {
+                return new ClimateState(holdTemperature, nextHumidity, holdTemperature, remaining, warmHold);
+            }
+            return new ClimateState(holdTemperature, nextHumidity);
+        }
 
         float exposure = environment.airExposure() + environment.nearbyHeat() - nextHumidity * 0.42f;
         if (environment.inWater()) {
@@ -55,6 +79,18 @@ public record ClimateState(float temperature, float humidity) {
             drying += 0.012f;
         }
         return precipitation - drying;
+    }
+
+    public boolean hasHold() {
+        return holdTicks > 0;
+    }
+
+    public int holdSeconds() {
+        return hasHold() ? (holdTicks + 19) / 20 : 0;
+    }
+
+    ClimateState withHold(float target, int ticks, boolean warm) {
+        return new ClimateState(target, humidity, target, ticks, warm);
     }
 
     public boolean isFreezing() {

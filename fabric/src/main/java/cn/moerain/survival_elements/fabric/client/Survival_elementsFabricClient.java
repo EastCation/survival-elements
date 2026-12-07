@@ -3,6 +3,8 @@ package cn.moerain.survival_elements.fabric.client;
 import cn.moerain.survival_elements.Survival_elements;
 import cn.moerain.survival_elements.api.SurvivalElementsApi.HudSide;
 import cn.moerain.survival_elements.client.ClimateHud;
+import cn.moerain.survival_elements.client.ClimateToasts;
+import cn.moerain.survival_elements.client.ClientToastHook;
 import cn.moerain.survival_elements.client.ConfigScreens;
 import cn.moerain.survival_elements.client.SanityEffects;
 import cn.moerain.survival_elements.client.SoulEnchantingScreen;
@@ -23,6 +25,7 @@ public final class Survival_elementsFabricClient implements ClientModInitializer
 
     @Override
     public void onInitializeClient() {
+        ClientToastHook.set(ClimateToasts::show);
         MenuScreenRegistry.registerScreenFactory(SurvivalContent.SOUL_MENU.get(), SoulEnchantingScreen::new);
         ConfigScreens.init();
         SanityEffects.init();

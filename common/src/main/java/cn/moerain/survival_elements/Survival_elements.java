@@ -1,7 +1,9 @@
 package cn.moerain.survival_elements;
 
 import cn.moerain.survival_elements.addon.AddonLoader;
+import cn.moerain.survival_elements.climate.ClimateContent;
 import cn.moerain.survival_elements.climate.ClimateSystem;
+import cn.moerain.survival_elements.climate.ColdStorage;
 import cn.moerain.survival_elements.enchanting.SurvivalContent;
 import cn.moerain.survival_elements.luck.LuckSystem;
 import cn.moerain.survival_elements.sanity.SanitySystem;
@@ -21,8 +23,10 @@ public final class Survival_elements {
 
     public static void init() {
         SurvivalContent.init();
+        ClimateContent.init();
         AddonLoader.init();
         ClimateSystem.init();
+        ColdStorage.init();
         SanitySystem.init();
         LuckSystem.init();
         TreeContent.init();

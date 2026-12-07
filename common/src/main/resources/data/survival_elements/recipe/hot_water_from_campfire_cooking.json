@@ -1,0 +1,10 @@
+{
+  "type": "survival_elements:water_heating",
+  "category": "food",
+  "cookingtime": 200,
+  "experience": 0.0,
+  "ingredient": "minecraft:potion",
+  "result": {
+    "id": "survival_elements:hot_water"
+  }
+}

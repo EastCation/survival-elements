@@ -155,6 +155,8 @@ public final class ClimateHud {
         } else if (state.hasHeatstroke()) {
             color = 0xFFB53729;
             label = "hud.survival_elements.heatstroke";
+        } else if (state.hasHold()) {
+            color = state.warmHold() ? 0xFFC06A2E : 0xFF3B7CB8;
         } else if (temperature < 36.5f) {
             color = 0xFF477FAD;
         } else if (temperature > 38.0f) {
@@ -164,6 +166,9 @@ public final class ClimateHud {
         float fill = (temperature - ClimateState.MIN_TEMPERATURE)
                 / (ClimateState.MAX_TEMPERATURE - ClimateState.MIN_TEMPERATURE);
         Component text = Component.translatable(label, String.format(Locale.ROOT, "%.1f", temperature));
+        if (state.hasHold() && !state.isFreezing() && !state.hasHeatstroke()) {
+            text = text.copy().append(Component.translatable("hud.survival_elements.hold", state.holdSeconds()));
+        }
         extractBar(graphics, x, y, fill, color, text);
     }
 

@@ -3,7 +3,7 @@
 **生存要素（Survival Elements）** 是面向 Minecraft **26.3** 的生存向模组，同时支持 **Fabric** 与 **NeoForge**。本页面向扩展开发者，介绍可用的扩展方式、数据与配置位置，以及各模块的行为约定。
 
 !!! info "玩家安装说明"
-    普通玩家请直接从 [GitHub Releases](https://github.com/EastCation/survival-elements/releases) 或 [Modrinth](https://modrinth.com/mod/survival-elements) 下载对应加载器的 JAR。当前版本为 **1.0.0**。
+    普通玩家请直接从 [GitHub Releases](https://github.com/EastCation/survival-elements/releases) 或 [Modrinth](https://modrinth.com/mod/survival-elements) 下载对应加载器的 JAR。当前版本为 **1.1.0**。
 
 ## 环境要求
 
@@ -59,6 +59,17 @@ Fabric 需要 Fabric API 与 Architectury API；NeoForge 只需要 Architectury 
 ### 体温与湿度
 
 群系、天气、时间、海拔、方块热源和装备共同影响体温；过冷或过热会造成伤害。湿度随降雨、游泳和炎热环境变化，并影响体温变化速度。扩展可以通过 JavaScript 或 Java API 注册群系效果与热源。
+
+### 冷热水与冰窖
+
+把水瓶放在点燃的营火上烤制可以得到**热水**；把水瓶放进寒冷群系或冰窖里的箱子/木桶，会逐渐变成**冷水**。两者都像药水一样饮用并返还玻璃瓶。
+
+- **热水**：把体温向舒适范围提升 5°C（结果限制在 34–37°C），随后固定维持 45 秒；期间 HUD 温度条会显示剩余秒数，结束后恢复环境计算。
+- **冷水**：把体温向舒适范围降低 5°C（结果限制在 35–38°C），同样固定维持 45 秒。
+- **冰窖**：至少 3×3×3 的密闭房间，门、活板门和栅栏门可以作为边界；房间内部与墙体中的冰/雪数量超过内部体积的 10% 时生效。冰窖会持续降低玩家的环境温度。
+- **冷光源**：只允许海晶灯、红石灯和萤石灯。其他光源会让冰窖失效并弹出 toast 提示，同时冰块与雪会逐渐融化。
+
+冰窖检测使用洪泛填充（最大 4096 格），只在玩家身处房间内时扫描并限频提示；扩展不需要额外注册冰窖方块。
 
 ### 理智
 

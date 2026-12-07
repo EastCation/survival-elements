@@ -1,11 +1,13 @@
 package cn.moerain.survival_elements.climate;
 
 import cn.moerain.survival_elements.Survival_elements;
+import cn.moerain.survival_elements.client.ClientToastHook;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -22,6 +24,12 @@ import java.util.Objects;
 public final class ClimateSystem {
     private static final int UPDATE_INTERVAL = 20;
     private static final int DAMAGE_INTERVAL = UPDATE_INTERVAL * 2;
+    public static final int DRINK_HOLD_TICKS = 45 * 20;
+    public static final float DRINK_DELTA = 5.0f;
+    public static final float WARM_DRINK_FLOOR = 34.0f;
+    public static final float WARM_DRINK_CAP = 37.0f;
+    public static final float COOL_DRINK_FLOOR = 35.0f;
+    public static final float COOL_DRINK_CAP = 38.0f;
     private static final ResourceKey<DamageType> HEATSTROKE = ResourceKey.create(Registries.DAMAGE_TYPE,
             Identifier.fromNamespaceAndPath(Survival_elements.MOD_ID, "heatstroke"));
 
@@ -35,11 +43,14 @@ public final class ClimateSystem {
                         climate.survivalElements$setClimate(payload.state());
                     }
                 }));
+        NetworkManager.registerS2C(ClimateNotice.TYPE, ClimateNotice.CODEC, (payload, context) ->
+                context.queue(() -> ClientToastHook.show(payload)));
         TickEvent.PLAYER_POST.register(ClimateSystem::tickPlayer);
         PlayerEvent.PLAYER_CLONE.register((previous, replacement, survived) -> {
             ClimateState state = survived ? currentState(previous) : ClimateState.DEFAULT;
             ((PlayerClimate) replacement).survivalElements$setClimate(state);
         });
+        PlayerEvent.PLAYER_QUIT.register(player -> IceCellar.forget(player.getUUID()));
     }
 
     private static void tickPlayer(Player player) {
@@ -49,12 +60,14 @@ public final class ClimateSystem {
         }
 
         ServerLevel level = serverPlayer.level();
-        ClimateState state = currentState(player).step(ClimateEnvironment.sample(serverPlayer, level),
-                ArmorProtection.wornBy(player));
-        ((PlayerClimate) player).survivalElements$setClimate(state);
+        IceCellar.Scan cellar = IceCellar.scan(serverPlayer, level);
+        ClimateState state = currentState(player).step(
+                ClimateEnvironment.sample(serverPlayer, level, cellar != null && cellar.valid()),
+                ArmorProtection.wornBy(player), UPDATE_INTERVAL);
+        setAndSync(serverPlayer, state);
 
-        if (NetworkManager.canPlayerReceive(serverPlayer, ClimateSync.TYPE)) {
-            NetworkManager.sendToPlayer(serverPlayer, new ClimateSync(state));
+        if (cellar != null) {
+            IceCellar.maintain(serverPlayer, level, cellar);
         }
         if (player.tickCount % DAMAGE_INTERVAL == 0) {
             if (state.isFreezing()) {
@@ -81,14 +94,47 @@ public final class ClimateSystem {
             return;
         }
         ClimateState state = currentState(player);
-        if (state.temperature() >= ClimateState.NORMAL_TEMPERATURE) {
+        if (state.hasHold() || state.temperature() >= ClimateState.NORMAL_TEMPERATURE) {
             return;
         }
         ClimateState next = new ClimateState(
                 Math.min(ClimateState.NORMAL_TEMPERATURE, state.temperature() + degrees), state.humidity());
-        ((PlayerClimate) player).survivalElements$setClimate(next);
+        setAndSync(player, next);
+    }
+
+    /**
+     * Drinks hot or cold water. Hot water warms a cold body up to a comfortable
+     * fixed temperature; cold water cools an overheated body down to one. The
+     * temperature stays fixed for the configured duration and then the normal
+     * environment simulation resumes.
+     */
+    public static void drink(ServerPlayer player, boolean warm) {
+        ClimateState state = currentState(player);
+        float target;
+        if (warm) {
+            if (state.temperature() > WARM_DRINK_CAP) {
+                return;
+            }
+            target = Math.clamp(state.temperature() + DRINK_DELTA, WARM_DRINK_FLOOR, WARM_DRINK_CAP);
+        } else {
+            if (state.temperature() < COOL_DRINK_FLOOR) {
+                return;
+            }
+            target = Math.clamp(state.temperature() - DRINK_DELTA, COOL_DRINK_FLOOR, COOL_DRINK_CAP);
+        }
+        setAndSync(player, state.withHold(target, DRINK_HOLD_TICKS, warm));
+    }
+
+    public static void toast(ServerPlayer player, Component title, Component message) {
+        if (player.connection != null && NetworkManager.canPlayerReceive(player, ClimateNotice.TYPE)) {
+            NetworkManager.sendToPlayer(player, new ClimateNotice(title, message));
+        }
+    }
+
+    private static void setAndSync(ServerPlayer player, ClimateState state) {
+        ((PlayerClimate) player).survivalElements$setClimate(state);
         if (player.connection != null && NetworkManager.canPlayerReceive(player, ClimateSync.TYPE)) {
-            NetworkManager.sendToPlayer(player, new ClimateSync(next));
+            NetworkManager.sendToPlayer(player, new ClimateSync(state));
         }
     }
 
@@ -98,7 +144,11 @@ public final class ClimateSystem {
         private static final StreamCodec<RegistryFriendlyByteBuf, ClimateSync> CODEC = StreamCodec.composite(
                 ByteBufCodecs.FLOAT, payload -> payload.state().temperature(),
                 ByteBufCodecs.FLOAT, payload -> payload.state().humidity(),
-                (temperature, humidity) -> new ClimateSync(new ClimateState(temperature, humidity))
+                ByteBufCodecs.FLOAT, payload -> payload.state().holdTemperature(),
+                ByteBufCodecs.INT, payload -> payload.state().holdTicks(),
+                ByteBufCodecs.BOOL, payload -> payload.state().warmHold(),
+                (temperature, humidity, holdTemperature, holdTicks, warmHold) -> new ClimateSync(
+                        new ClimateState(temperature, humidity, holdTemperature, holdTicks, warmHold))
         );
 
         @Override

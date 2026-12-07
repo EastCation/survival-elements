@@ -1,0 +1,7 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "survival_elements:item/hot_water",
+    "tints": [{ "type": "minecraft:constant", "value": -36797 }]
+  }
+}

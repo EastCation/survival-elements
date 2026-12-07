@@ -3,6 +3,8 @@ package cn.moerain.survival_elements.neoforge.client;
 import cn.moerain.survival_elements.Survival_elements;
 import cn.moerain.survival_elements.api.SurvivalElementsApi.HudSide;
 import cn.moerain.survival_elements.client.ClimateHud;
+import cn.moerain.survival_elements.client.ClimateToasts;
+import cn.moerain.survival_elements.client.ClientToastHook;
 import cn.moerain.survival_elements.client.ConfigScreens;
 import cn.moerain.survival_elements.client.SanityEffects;
 import cn.moerain.survival_elements.client.SoulEnchantingScreen;
@@ -24,6 +26,7 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 @Mod(value = Survival_elements.MOD_ID, dist = Dist.CLIENT)
 public final class Survival_elementsNeoForgeClient {
     public Survival_elementsNeoForgeClient(IEventBus modBus, ModContainer container) {
+        ClientToastHook.set(ClimateToasts::show);
         modBus.addListener(this::registerHud);
         modBus.addListener(this::registerScreens);
         IConfigScreenFactory config = (modContainer, parent) ->

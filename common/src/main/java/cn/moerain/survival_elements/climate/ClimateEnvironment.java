@@ -30,7 +30,7 @@ record ClimateEnvironment(float airExposure, float nearbyHeat, Biome.Precipitati
     private static final int HEAT_RADIUS = 4;
     private static final int DAY_LENGTH = 24_000;
 
-    static ClimateEnvironment sample(ServerPlayer player, ServerLevel level) {
+    static ClimateEnvironment sample(ServerPlayer player, ServerLevel level, boolean iceCellar) {
         BlockPos head = BlockPos.containing(player.getEyePosition());
         var biomeHolder = level.getBiome(head);
         Biome biome = biomeHolder.value();
@@ -55,6 +55,11 @@ record ClimateEnvironment(float airExposure, float nearbyHeat, Biome.Precipitati
 
         if (precipitation != Biome.Precipitation.NONE) {
             exposure -= level.isThundering() ? 0.20f : 0.12f;
+        }
+        if (iceCellar) {
+            // A sealed room with enough ice or snow acts as a strong, sustained cold source.
+            // The cap keeps it cooling even when the surrounding biome is hot.
+            exposure = Math.min(exposure - 0.90f, -0.70f);
         }
         return new ClimateEnvironment(exposure + effect.temperatureOffset(), nearbyHeat(player, level), precipitation,
                 !biome.hasPrecipitation(), player.isInWater(), effect.humidityPerSecond() / 100.0f);

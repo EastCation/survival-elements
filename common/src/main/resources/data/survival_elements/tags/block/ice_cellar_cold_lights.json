@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:sea_lantern",
+    "minecraft:redstone_lamp",
+    "minecraft:glowstone"
+  ]
+}
