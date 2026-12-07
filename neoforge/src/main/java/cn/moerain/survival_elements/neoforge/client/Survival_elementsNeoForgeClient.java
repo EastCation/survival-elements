@@ -6,6 +6,7 @@ import cn.moerain.survival_elements.client.ClimateHud;
 import cn.moerain.survival_elements.client.ClimateToasts;
 import cn.moerain.survival_elements.client.ClientToastHook;
 import cn.moerain.survival_elements.client.ConfigScreens;
+import cn.moerain.survival_elements.client.FoodFreshnessTooltip;
 import cn.moerain.survival_elements.client.SanityEffects;
 import cn.moerain.survival_elements.client.SoulEnchantingScreen;
 import cn.moerain.survival_elements.client.SurvivalConfigScreen;
@@ -33,6 +34,7 @@ public final class Survival_elementsNeoForgeClient {
                 new SurvivalConfigScreen(parent, Minecraft.getInstance().options);
         container.registerExtensionPoint(IConfigScreenFactory.class, config);
         ConfigScreens.init();
+        FoodFreshnessTooltip.init();
         SanityEffects.init();
     }
 

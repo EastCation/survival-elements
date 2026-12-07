@@ -19,6 +19,7 @@
 - **游戏进度**：独立的“生存要素”进度页签，记录冷热水、冰窖、倒下的树、灵魂附魔与幸运护符等里程碑。
 - **倒下的树**：砍掉自然树最底部的原木会让整棵树绕树桩倒下，落地后才掉落原木和树叶；支持不同树种、连锁倒树、压伤、镜头震动、雨天湿木和寒冷群系回暖。玩家建造的木头结构不会被推倒。
 - **ZIP 扩展包**：把扩展 ZIP 放进 `se/` 即可加载资源、数据、配置和 JavaScript 脚本；支持版本校验、依赖、加载顺序、单项禁用与确定性排序。
+- **食物腐烂（官方扩展包）**：把官方 `FoodSpoilage` 扩展放进 `se/`，食物会随时间变质；肉类和鱼类变成腐肉，其他食物变成毒马铃薯，冰窖和寒冷群系可延缓腐烂。
 
 ## 环境要求
 
@@ -36,8 +37,9 @@
 
 1. 安装对应加载器的 Minecraft 26.3 与 Architectury API。
 2. Fabric 还需要 Fabric API；NeoForge 不需要额外前置。
-3. 把 `SurvivalElements-fabric-1.2.1.jar` 或 `SurvivalElements-neoforge-1.2.1.jar` 放进 `mods/`。
+3. 把 `SurvivalElements-fabric-1.2.2.jar` 或 `SurvivalElements-neoforge-1.2.2.jar` 放进 `mods/`。
 4. 设置页可以从原版选项、Fabric Mod Menu 或 NeoForge 模组列表进入。
+5. 想要食物腐烂，再把发布页的 `FoodSpoilage-1.0.0.zip` 放进 `se/`。
 
 专用服务器只需安装服务端对应的 JAR；扩展包需要同时放进客户端和服务端的 `se/` 才会同步资源与脚本。
 

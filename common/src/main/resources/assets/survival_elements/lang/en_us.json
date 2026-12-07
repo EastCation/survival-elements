@@ -73,6 +73,7 @@
   "config.survival_elements.falling_trees.chain_reactions": "Chain reactions",
   "config.survival_elements.falling_trees.sneak_disables": "Sneak to chop one log",
   "config.survival_elements.falling_trees.wet_wood": "Rain-soaked wood",
+  "tooltip.survival_elements.freshness": "Freshness: %s%%",
   "death.attack.survival_elements.heatstroke": "%1$s died of heatstroke",
   "death.attack.survival_elements.heatstroke.player": "%1$s died of heatstroke while fighting %2$s",
   "death.attack.survival_elements.tree_crush": "%1$s was crushed by a falling tree",

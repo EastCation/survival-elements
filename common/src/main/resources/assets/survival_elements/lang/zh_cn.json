@@ -73,6 +73,7 @@
   "config.survival_elements.falling_trees.chain_reactions": "连锁倒树",
   "config.survival_elements.falling_trees.sneak_disables": "潜行时只破坏一格",
   "config.survival_elements.falling_trees.wet_wood": "雨水浸湿的木头",
+  "tooltip.survival_elements.freshness": "新鲜度：%s%%",
   "death.attack.survival_elements.heatstroke": "%1$s 因中暑而死亡",
   "death.attack.survival_elements.heatstroke.player": "%1$s 在与 %2$s 战斗时因中暑而死亡",
   "death.attack.survival_elements.tree_crush": "%1$s 被倒下的树压死了",

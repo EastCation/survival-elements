@@ -89,10 +89,35 @@ SE.registerAddon({
 | `SE.registerHUD({ id, label, side, stat, color })` | 添加 HUD 条。`side` 为 `left` / `right`；`stat` 为 `temperature`、`humidity`、`health`、`hunger`、`saturation`、`armor`、`oxygen`、`sanity` 或 `luck`；颜色为 `0xRRGGBB`，每侧最多显示四条扩展栏。 |
 | `SE.registerBiomeEffect({ biome, temperatureOffset, humidityPerSecond })` | 使用群系 ID。温度暴露系数偏移可在 −3 至 +3 之间；湿度每秒改变量可在 −20 至 +20 个百分点之间。省略的值为 0。 |
 | `SE.registerHeatSource({ block, strength, litOnly })` | 使用方块 ID。强度大于 0 且不超过 3；`litOnly: true` 要求方块具有已点亮的 `lit` 状态。 |
+| `SE.registerFoodSpoilage({ lifetimeTicks, coldPercent, meatResult, vegetableResult, meatItems, exemptItems, lifetimes })` | 启用食物腐烂。必须与 `registerAddon` 同时调用；只有一个扩展可以注册。 |
 
 ### 执行约束
 
 注册函数在启动时调用。脚本只能通过上述接口访问玩家和 SE 功能。启动脚本失败时整包不注册；移动回调抛出错误或超出指令限制时，会记录并停用该回调。
+
+## 官方扩展：食物腐烂
+
+官方扩展 `FoodSpoilage-1.0.0.zip` 放进 `se/` 后，食物会随时间变质：
+
+- 默认在 **3 个游戏日**（72,000 tick）后腐烂；肉类和鱼类变成**腐肉**，其他食物变成**毒马铃薯**。
+- 小麦、胡萝卜、马铃薯、甜菜根、种子等初级农作物不会腐烂；腐肉、蜘蛛眼、毒马铃薯、金苹果、金胡萝卜、蜂蜜瓶等也默认排除。
+- 食物放在**寒冷群系**或**冰窖**里的箱子、木桶、潜影盒中时，腐烂速度降为 25%。
+- 物品提示中会显示“新鲜度”百分比。
+- 只处理玩家背包，以及玩家附近已加载区块中的箱子、木桶和潜影盒；未加载区块里的食物不会变化。
+
+`config/food_spoilage.json` 字段：
+
+| 字段 | 默认值 | 说明 |
+| --- | --- | --- |
+| `lifetime_ticks` | `72000` | 常温下腐烂所需的 tick 数。 |
+| `cold_percent` | `25` | 冷藏时的腐烂速度百分比（1–100）。 |
+| `meat_result` | `minecraft:rotten_flesh` | 肉类/鱼类的腐烂产物。 |
+| `vegetable_result` | `minecraft:poisonous_potato` | 其他食物的腐烂产物。 |
+| `meat_items` | `[]` | 额外视为肉类的物品 ID。 |
+| `exempt_items` | 见默认配置 | 永不腐烂的物品 ID。 |
+| `lifetimes` | `{}` | 单个物品的寿命覆盖，例如 `{"minecraft:cooked_beef": 96000}`。 |
+
+修改 ZIP 内的 `config/food_spoilage.json` 并替换 ZIP 后，需要重启游戏或服务端。该扩展依赖核心的 `SE.registerFoodSpoilage`，需要 SE 1.2.2 或更新版本；旧版本会跳过扩展并在日志中说明。
 
 ## Java 扩展
 

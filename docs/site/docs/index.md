@@ -3,7 +3,7 @@
 **生存要素（Survival Elements）** 是面向 Minecraft **26.3** 的生存向模组，同时支持 **Fabric** 与 **NeoForge**。本页面向扩展开发者，介绍可用的扩展方式、数据与配置位置，以及各模块的行为约定。
 
 !!! info "玩家安装说明"
-    普通玩家请直接从 [GitHub Releases](https://github.com/EastCation/survival-elements/releases) 或 [Modrinth](https://modrinth.com/mod/survival-elements) 下载对应加载器的 JAR。当前版本为 **1.2.1**。
+    普通玩家请直接从 [GitHub Releases](https://github.com/EastCation/survival-elements/releases) 或 [Modrinth](https://modrinth.com/mod/survival-elements) 下载对应加载器的 JAR。当前版本为 **1.2.2**。
 
 ## 环境要求
 
@@ -26,6 +26,7 @@ Fabric 需要 Fabric API 与 Architectury API；NeoForge 只需要 Architectury 
 | ZIP 扩展包 | 资源、数据包、配置与 JavaScript 脚本，不重新编译模组 | [ZIP 扩展包](addons.md) |
 | JavaScript API | 在 ZIP 内注册附魔、HUD、群系效果、热源和移动回调 | [ZIP 扩展包](addons.md#javascript-api) |
 | Java API | 独立的 Fabric / NeoForge 模组在初始化阶段注册内容 | [Java API](java-api.md) |
+| 官方食物腐烂扩展 | 食物随时间变质，肉类变腐肉，冰窖延缓腐烂 | [ZIP 扩展包](addons.md) |
 | 倒下的树模块 | 调整内置倒树模块的触发、伤害与连锁行为 | [倒下的树](falling-trees.md) |
 
 ## 配置文件
@@ -103,6 +104,10 @@ Fabric 需要 Fabric API 与 Architectury API；NeoForge 只需要 Architectury 
 ### 倒下的树
 
 玩家用工具破坏自然树最底部的原木时，整棵树绕树桩倒下，落地后才生成掉落物。爆炸、活塞、命令和自然生成都不会触发，玩家建造的木质结构不会被推倒。详见 [倒下的树](falling-trees.md)。
+
+### 食物腐烂（官方扩展包）
+
+把官方 `FoodSpoilage` 扩展放进 `se/`，食物会随时间变质：肉类和鱼类变成腐肉，其他食物变成毒马铃薯；小麦、胡萝卜、马铃薯等初级农作物和种子不会腐烂。放在寒冷群系或冰窖里的箱子、木桶和潜影盒中可把腐烂速度降到 1/4。详见 [ZIP 扩展包](addons.md)。
 
 ## 从源码构建
 

@@ -1,0 +1,20 @@
+{
+  "lifetime_ticks": 72000,
+  "cold_percent": 25,
+  "meat_result": "minecraft:rotten_flesh",
+  "vegetable_result": "minecraft:poisonous_potato",
+  "meat_items": [],
+  "exempt_items": [
+    "minecraft:rotten_flesh",
+    "minecraft:spider_eye",
+    "minecraft:poisonous_potato",
+    "minecraft:golden_apple",
+    "minecraft:enchanted_golden_apple",
+    "minecraft:golden_carrot",
+    "minecraft:chorus_fruit",
+    "minecraft:popped_chorus_fruit",
+    "minecraft:honey_bottle",
+    "minecraft:beetroot"
+  ],
+  "lifetimes": {}
+}

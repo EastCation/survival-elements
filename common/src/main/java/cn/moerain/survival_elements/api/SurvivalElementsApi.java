@@ -9,7 +9,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /** Extension entry points shared by Fabric and NeoForge. */
@@ -84,6 +86,9 @@ public final class SurvivalElementsApi {
 
         /** Fires on the server at most once per second while the player walks. */
         void onPlayerMove(Consumer<ServerPlayer> callback);
+
+        /** Enable food spoilage. Only one add-on may register the rules. */
+        void registerFoodSpoilage(FoodSpoilage spoilage);
     }
 
     /** Add an enchantment already defined in the enchantment registry to the Soul Enchanting Table. */
@@ -112,6 +117,53 @@ public final class SurvivalElementsApi {
             if (label.isBlank() || label.length() > 32 || rgb < 0 || rgb > 0xFFFFFF) {
                 throw new IllegalArgumentException("Invalid HUD bar " + id);
             }
+        }
+    }
+
+    /**
+     * Food spoilage rules. Every item with a food component ages while it sits in a player
+     * inventory or in a loaded chest, barrel or shulker box. Meat and fish turn into
+     * {@code meatResult}, everything else into {@code vegetableResult}. Items listed in
+     * {@code exemptItems}, and items in the vanilla plantable-seed tag, never spoil.
+     *
+     * @param lifetimeTicks ticks a stack survives at normal temperature
+     * @param coldPercent   ageing speed inside cold storage, as a percentage (1–100)
+     * @param lifetimes     per-item lifetime overrides
+     */
+    public record FoodSpoilage(int lifetimeTicks, int coldPercent, Identifier meatResult,
+                               Identifier vegetableResult, Set<Identifier> meatItems,
+                               Set<Identifier> exemptItems, Map<Identifier, Integer> lifetimes) {
+        private static final int MAX_LIFETIME = 20 * 60 * 60 * 24 * 365;
+
+        public FoodSpoilage {
+            if (lifetimeTicks < 1 || lifetimeTicks > MAX_LIFETIME) {
+                throw new IllegalArgumentException("Food lifetime must be between 1 and " + MAX_LIFETIME + " ticks");
+            }
+            if (coldPercent < 1 || coldPercent > 100) {
+                throw new IllegalArgumentException("Cold storage speed must be between 1 and 100 percent");
+            }
+            Objects.requireNonNull(meatResult);
+            Objects.requireNonNull(vegetableResult);
+            meatItems = Set.copyOf(meatItems);
+            exemptItems = Set.copyOf(exemptItems);
+            lifetimes = Map.copyOf(lifetimes);
+            for (var entry : lifetimes.entrySet()) {
+                Objects.requireNonNull(entry.getKey());
+                Integer value = entry.getValue();
+                if (value == null || value < 1 || value > MAX_LIFETIME) {
+                    throw new IllegalArgumentException("Invalid food lifetime for " + entry.getKey());
+                }
+            }
+        }
+
+        /** Three in-game days at normal temperature and a quarter speed in cold storage. */
+        public static FoodSpoilage defaults() {
+            return new FoodSpoilage(72_000, 25, Identifier.withDefaultNamespace("rotten_flesh"),
+                    Identifier.withDefaultNamespace("poisonous_potato"), Set.of(), Set.of(), Map.of());
+        }
+
+        public int lifetimeFor(Identifier item) {
+            return lifetimes.getOrDefault(item, lifetimeTicks);
         }
     }
 

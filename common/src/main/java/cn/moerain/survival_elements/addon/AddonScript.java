@@ -2,6 +2,7 @@ package cn.moerain.survival_elements.addon;
 
 import cn.moerain.survival_elements.api.SurvivalElementsApi;
 import cn.moerain.survival_elements.api.SurvivalElementsApi.BiomeEffect;
+import cn.moerain.survival_elements.api.SurvivalElementsApi.FoodSpoilage;
 import cn.moerain.survival_elements.api.SurvivalElementsApi.HeatSource;
 import cn.moerain.survival_elements.api.SurvivalElementsApi.HudBar;
 import cn.moerain.survival_elements.api.SurvivalElementsApi.HudSide;
@@ -20,15 +21,19 @@ import org.mozilla.javascript.Context;
 import org.mozilla.javascript.ContextAction;
 import org.mozilla.javascript.ContextFactory;
 import org.mozilla.javascript.Function;
+import org.mozilla.javascript.NativeArray;
 import org.mozilla.javascript.NativeObject;
 import org.mozilla.javascript.Scriptable;
 import org.mozilla.javascript.ScriptableObject;
 import org.mozilla.javascript.Undefined;
 import org.mozilla.javascript.json.JsonParser;
 
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.BiFunction;
 
 final class AddonScript {
@@ -57,6 +62,7 @@ final class AddonScript {
         bind(api, "registerHUD", (receiver, args) -> registerHud(object(arg(args, 0))));
         bind(api, "registerBiomeEffect", (receiver, args) -> registerBiome(object(arg(args, 0))));
         bind(api, "registerHeatSource", (receiver, args) -> registerHeatSource(object(arg(args, 0))));
+        bind(api, "registerFoodSpoilage", (receiver, args) -> registerFoodSpoilage(object(arg(args, 0))));
         bind(api, "getConfig", (receiver, args) -> getConfig(string(arg(args, 0))));
         bind(api, "getTemperature", (receiver, args) -> SurvivalElementsApi.getTemperature(player(arg(args, 0))));
         bind(api, "getHumidity", (receiver, args) -> SurvivalElementsApi.getHumidity(player(arg(args, 0))));
@@ -139,6 +145,19 @@ final class AddonScript {
         }
         startup().registerHeatSource(identifier(property(definition, "block")),
                 new HeatSource((float) number(property(definition, "strength")), litOnly));
+        return Undefined.instance;
+    }
+
+    private Object registerFoodSpoilage(Scriptable definition) {
+        FoodSpoilage defaults = FoodSpoilage.defaults();
+        startup().registerFoodSpoilage(new FoodSpoilage(
+                integer(property(definition, "lifetimeTicks", defaults.lifetimeTicks())),
+                integer(property(definition, "coldPercent", defaults.coldPercent())),
+                identifier(property(definition, "meatResult", defaults.meatResult().toString())),
+                identifier(property(definition, "vegetableResult", defaults.vegetableResult().toString())),
+                identifiers(property(definition, "meatItems"), "meatItems"),
+                identifiers(property(definition, "exemptItems"), "exemptItems"),
+                lifetimes(property(definition, "lifetimes"))));
         return Undefined.instance;
     }
 
@@ -251,6 +270,44 @@ final class AddonScript {
 
     private static Identifier identifier(Object value) {
         return Identifier.parse(string(value));
+    }
+
+    private static Set<Identifier> identifiers(Object value, String field) {
+        if (value == Undefined.instance) {
+            return Set.of();
+        }
+        if (!(value instanceof NativeArray array)) {
+            throw Context.reportRuntimeError(field + " must be an array of item IDs");
+        }
+        long length = array.getLength();
+        if (length > 512) {
+            throw Context.reportRuntimeError(field + " has too many entries");
+        }
+        Set<Identifier> ids = new LinkedHashSet<>();
+        for (int i = 0; i < (int) length; i++) {
+            ids.add(identifier(array.get(i, array)));
+        }
+        return ids;
+    }
+
+    private static Map<Identifier, Integer> lifetimes(Object value) {
+        if (value == Undefined.instance) {
+            return Map.of();
+        }
+        Scriptable definition = object(value);
+        Object[] keys = definition.getIds();
+        if (keys.length > 512) {
+            throw Context.reportRuntimeError("lifetimes has too many entries");
+        }
+        Map<Identifier, Integer> lifetimes = new LinkedHashMap<>();
+        for (Object key : keys) {
+            if (!(key instanceof CharSequence text)) {
+                throw Context.reportRuntimeError("lifetimes keys must be item IDs");
+            }
+            String id = text.toString();
+            lifetimes.put(Identifier.parse(id), integer(ScriptableObject.getProperty(definition, id)));
+        }
+        return lifetimes;
     }
 
     private static double number(Object value) {

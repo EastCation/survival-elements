@@ -84,7 +84,7 @@ public final class ColdStorage {
             if (!(blockEntity instanceof Container container)) {
                 continue;
             }
-            if (!isCold(level, blockEntity.getBlockPos())) {
+            if (!isColdStorage(level, blockEntity.getBlockPos())) {
                 continue;
             }
             chill(container);
@@ -120,7 +120,8 @@ public final class ColdStorage {
         return contents != null && contents.is(Potions.WATER);
     }
 
-    private static boolean isCold(ServerLevel level, BlockPos pos) {
+    /** True in a cold biome or next to enough ice and snow to act as an ice box. */
+    public static boolean isColdStorage(ServerLevel level, BlockPos pos) {
         if (level.getBiome(pos).value().getBaseTemperature() <= 0.3f) {
             return true;
         }

@@ -2,6 +2,7 @@ package cn.moerain.survival_elements.addon;
 
 import cn.moerain.survival_elements.Survival_elements;
 import cn.moerain.survival_elements.api.SurvivalElementsApi.BiomeEffect;
+import cn.moerain.survival_elements.api.SurvivalElementsApi.FoodSpoilage;
 import cn.moerain.survival_elements.api.SurvivalElementsApi.HeatSource;
 import cn.moerain.survival_elements.api.SurvivalElementsApi.HudBar;
 import cn.moerain.survival_elements.api.SurvivalElementsApi.Registration;
@@ -24,7 +25,7 @@ public final class AddonRegistry {
     private static final Pattern ID = Pattern.compile("[a-z][a-z0-9_.-]{0,63}");
     private static final int MAX_CONTRIBUTIONS = 64;
     private static final Set<String> IDS = new HashSet<>();
-    private static volatile Contributions current = new Contributions(Map.of(), Map.of(), Map.of(), Map.of(), List.of());
+    private static volatile Contributions current = new Contributions(Map.of(), Map.of(), Map.of(), Map.of(), List.of(), null);
 
     private AddonRegistry() {
     }
@@ -41,11 +42,15 @@ public final class AddonRegistry {
         try {
             configure.accept(builder);
             Contributions previous = current;
+            if (builder.spoilage != null && previous.foodSpoilage() != null) {
+                throw new IllegalStateException("Food spoilage is already registered by another SE addon");
+            }
             List<MovementHook> movement = new ArrayList<>(previous.movement());
             movement.addAll(builder.movement);
             current = new Contributions(merge(previous.enchantments(), builder.enchantments),
                     merge(previous.hud(), builder.hud), merge(previous.biomes(), builder.biomes),
-                    merge(previous.heatSources(), builder.heatSources), List.copyOf(movement));
+                    merge(previous.heatSources(), builder.heatSources), List.copyOf(movement),
+                    builder.spoilage != null ? builder.spoilage : previous.foodSpoilage());
         } catch (RuntimeException | Error error) {
             IDS.remove(id);
             throw error;
@@ -76,6 +81,11 @@ public final class AddonRegistry {
         return current.heatSources();
     }
 
+    /** Food spoilage rules supplied by an add-on, or null when no add-on enabled it. */
+    public static @Nullable FoodSpoilage foodSpoilage() {
+        return current.foodSpoilage();
+    }
+
     public static void playerMoved(ServerPlayer player) {
         for (MovementHook hook : current.movement()) {
             hook.invoke(player);
@@ -84,11 +94,12 @@ public final class AddonRegistry {
 
     private record Contributions(Map<Identifier, SoulEnchantment> enchantments, Map<Identifier, HudBar> hud,
                                  Map<Identifier, BiomeEffect> biomes, Map<Identifier, HeatSource> heatSources,
-                                 List<MovementHook> movement, List<HudBar> hudBars) {
+                                 List<MovementHook> movement, List<HudBar> hudBars,
+                                 @Nullable FoodSpoilage foodSpoilage) {
         private Contributions(Map<Identifier, SoulEnchantment> enchantments, Map<Identifier, HudBar> hud,
                               Map<Identifier, BiomeEffect> biomes, Map<Identifier, HeatSource> heatSources,
-                              List<MovementHook> movement) {
-            this(enchantments, hud, biomes, heatSources, movement, List.copyOf(hud.values()));
+                              List<MovementHook> movement, @Nullable FoodSpoilage foodSpoilage) {
+            this(enchantments, hud, biomes, heatSources, movement, List.copyOf(hud.values()), foodSpoilage);
         }
     }
 
@@ -99,6 +110,7 @@ public final class AddonRegistry {
         private final Map<Identifier, BiomeEffect> biomes = new LinkedHashMap<>();
         private final Map<Identifier, HeatSource> heatSources = new LinkedHashMap<>();
         private final List<MovementHook> movement = new ArrayList<>();
+        private @Nullable FoodSpoilage spoilage;
         private boolean closed;
         private int count;
 
@@ -140,6 +152,15 @@ public final class AddonRegistry {
         public void onPlayerMove(Consumer<ServerPlayer> callback) {
             checkOpen();
             movement.add(new MovementHook(id, Objects.requireNonNull(callback)));
+        }
+
+        @Override
+        public void registerFoodSpoilage(FoodSpoilage spoilage) {
+            checkOpen();
+            if (this.spoilage != null) {
+                throw new IllegalStateException("Food spoilage is already registered for " + id);
+            }
+            this.spoilage = Objects.requireNonNull(spoilage);
         }
     }
 

@@ -1,0 +1,10 @@
+{
+  "id": "food_spoilage",
+  "name": "Food Spoilage",
+  "version": "1.0.0",
+  "author": "EastCation",
+  "description": "Food slowly spoils. Meat turns into rotten flesh, other food into poisonous potatoes, and cold storage slows everything down.",
+  "se_version": "*",
+  "dependencies": [],
+  "entrypoint": "scripts/food_spoilage.js"
+}

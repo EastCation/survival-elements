@@ -54,6 +54,7 @@ public final class ExampleAddon {
 | `registerHUD(HudBar)` | 添加 HUD 条。每侧最多显示四条扩展栏。 |
 | `registerBiomeEffect(Identifier, BiomeEffect)` | 为群系设置温度暴露偏移与湿度变化。 |
 | `registerHeatSource(Identifier, HeatSource)` | 把方块注册为热源。 |
+| `registerFoodSpoilage(FoodSpoilage)` | 启用食物腐烂。只能由一个扩展注册。 |
 | `onPlayerMove(Consumer<ServerPlayer>)` | 玩家步行时在服务端触发，最多每秒一次。 |
 
 ## 玩家数据
@@ -114,6 +115,24 @@ new HeatSource(float strength, boolean litOnly)
 
 - `strength`：大于 0 且不超过 3。
 - `litOnly: true` 时要求方块具有已点亮的 `lit` 状态。
+
+### FoodSpoilage
+
+```java
+new FoodSpoilage(int lifetimeTicks, int coldPercent, Identifier meatResult,
+                 Identifier vegetableResult, Set<Identifier> meatItems,
+                 Set<Identifier> exemptItems, Map<Identifier, Integer> lifetimes)
+```
+
+- `lifetimeTicks`：常温寿命，1–630,720,000 tick。
+- `coldPercent`：冷藏时的腐烂速度百分比，1–100。
+- `meatResult` / `vegetableResult`：肉类/鱼类与其他食物的腐烂产物。
+- `meatItems`：额外视为肉类的物品 ID。
+- `exemptItems`：永不腐烂的物品 ID；`minecraft:villager_plantable_seeds` 标签中的物品也会自动排除。
+- `lifetimes`：单个物品的寿命覆盖。
+- `FoodSpoilage.defaults()` 返回 3 个游戏日、冷藏 25%、腐肉/毒马铃薯的默认规则。
+
+只有带有食物组件的物品会腐烂。规则由服务端每 5 秒检查一次玩家背包和附近已加载的箱子、木桶、潜影盒。
 
 ## 与 HUD 兼容模式的关系
 

@@ -5,6 +5,8 @@ import cn.moerain.survival_elements.climate.ClimateContent;
 import cn.moerain.survival_elements.climate.ClimateSystem;
 import cn.moerain.survival_elements.climate.ColdStorage;
 import cn.moerain.survival_elements.enchanting.SurvivalContent;
+import cn.moerain.survival_elements.food.FoodSpoilageSystem;
+import cn.moerain.survival_elements.food.SpoilageContent;
 import cn.moerain.survival_elements.luck.LuckSystem;
 import cn.moerain.survival_elements.sanity.SanitySystem;
 import cn.moerain.survival_elements.tree.FallingTrees;
@@ -24,9 +26,11 @@ public final class Survival_elements {
     public static void init() {
         SurvivalContent.init();
         ClimateContent.init();
+        SpoilageContent.init();
         AddonLoader.init();
         ClimateSystem.init();
         ColdStorage.init();
+        FoodSpoilageSystem.init();
         SanitySystem.init();
         LuckSystem.init();
         TreeContent.init();

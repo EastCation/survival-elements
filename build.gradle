@@ -65,3 +65,11 @@ subprojects {
         }
     }
 }
+
+tasks.register('foodSpoilageAddon', Zip) {
+    group = 'build'
+    description = 'Packages the official Food Spoilage SE add-on ZIP.'
+    from 'addons/food_spoilage'
+    archiveFileName = "FoodSpoilage-${rootProject.addon_version}.zip"
+    destinationDirectory = layout.buildDirectory.dir('addons')
+}

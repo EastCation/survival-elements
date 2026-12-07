@@ -6,6 +6,7 @@ import cn.moerain.survival_elements.client.ClimateHud;
 import cn.moerain.survival_elements.client.ClimateToasts;
 import cn.moerain.survival_elements.client.ClientToastHook;
 import cn.moerain.survival_elements.client.ConfigScreens;
+import cn.moerain.survival_elements.client.FoodFreshnessTooltip;
 import cn.moerain.survival_elements.client.SanityEffects;
 import cn.moerain.survival_elements.client.SoulEnchantingScreen;
 import cn.moerain.survival_elements.enchanting.SurvivalContent;
@@ -28,6 +29,7 @@ public final class Survival_elementsFabricClient implements ClientModInitializer
         ClientToastHook.set(ClimateToasts::show);
         MenuScreenRegistry.registerScreenFactory(SurvivalContent.SOUL_MENU.get(), SoulEnchantingScreen::new);
         ConfigScreens.init();
+        FoodFreshnessTooltip.init();
         SanityEffects.init();
         HudElementRegistry.attachElementBefore(VanillaHudElements.HELD_ITEM_TOOLTIP, SANITY_EFFECTS,
                 (graphics, delta) -> SanityEffects.extract(graphics));
