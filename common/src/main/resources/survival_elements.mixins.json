@@ -12,6 +12,7 @@
     "ServerPlayerMixin",
     "UseRemainderMixin",
     "BlockMixin",
+    "DoorBlockMixin",
     "BuiltInPackSourceMixin",
     "DisplayInvoker",
     "BlockDisplayInvoker"

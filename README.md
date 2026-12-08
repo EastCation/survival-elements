@@ -11,7 +11,7 @@
 ## 特性
 
 - **体温与湿度**：群系、天气、时间、海拔、方块热源和装备共同影响体温；过冷或过热会造成伤害。湿度随降雨、游泳和炎热环境变化。
-- **冷热水与冰窖**：营火烤制热水、寒冷箱子/木桶冷藏冷水，喝下后固定维持体温 45 秒；用冰/雪建造 3×3×3 以上的密闭冰窖可持续降温，非冷光源会让冰窖失效并慢慢融化冰雪。
+- **冷热水、冰窖与温室**：营火烤制热水、寒冷箱子/木桶冷藏冷水，喝下后固定维持体温 45 秒；用冰/雪建造 3×3×3 以上的密闭冰窖可持续降温，非冷光源会让冰窖失效并慢慢融化冰雪；3×3 以上、有耕地和热光源的密闭温室会让作物加速生长。进入疑似结构时会询问是否注册，注册后跨区块和重启持续生效，每位玩家最多拥有 16 个温室和 16 个冰窖。打开已注册结构的门会吹出冷风：冰窖把外面的玩家推开，温室把里面的玩家推向室内，并伴随风声与粒子。
 - **理智**：黑暗、夜晚、怪物、洞穴和睡眠影响理智；理智过低会出现视野与音效干扰。睡眠可以恢复理智。
 - **幸运**：原版幸运值映射为 SE 幸运（中性值 50），影响矿石、生物和钓鱼掉落。
 - **灵魂附魔**：灵魂附魔台可以用理智和经验为装备追加一级附魔；服务端校验物品、理智和等级，兼容原版附魔上限。
@@ -40,7 +40,7 @@
 
 1. 安装对应加载器的 Minecraft 26.3、Architectury API 与 Celestia's Setting Screen。
 2. Fabric 还需要 Fabric API；NeoForge 不需要额外前置。
-3. 把 `SurvivalElements-fabric-1.3.0.jar` 或 `SurvivalElements-neoforge-1.3.0.jar` 放进 `mods/`。
+3. 把 `SurvivalElements-fabric-1.4.0.jar` 或 `SurvivalElements-neoforge-1.4.0.jar` 放进 `mods/`。
 4. 设置页可以从原版选项、Fabric Mod Menu 或 NeoForge 模组列表进入。
 5. 想要食物腐烂，打开游戏内的“设置 → 其他 → 插件市场”一键下载，或把发布页的 `FoodSpoilage-1.0.0.zip` 放进 `se/`。
 
@@ -49,7 +49,7 @@
 ## 配置
 
 - `config/survival-elements/config.json`：HUD 显示项与兼容模式。
-- `config/survival-elements/mechanics.json`：食物腐烂、体温、冰窖、冷藏、理智与幸运的总开关。
+- `config/survival-elements/mechanics.json`：食物腐烂、体温、冰窖、温室、冷藏、理智与幸运的总开关。
 - `config/survival-elements/addons.json`：扩展禁用列表与加载顺序。
 - `config/survival-elements/falling_trees.json`：倒树总开关、压伤、连锁、潜行单格和湿木。
 

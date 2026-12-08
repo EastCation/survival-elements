@@ -103,6 +103,8 @@ public final class SurvivalSettings {
                 MechanicsConfig.temperature(), MechanicsConfig::setTemperature);
         content.toggle("screen.survival_elements.config.mechanic.ice_cellar",
                 MechanicsConfig.iceCellar(), MechanicsConfig::setIceCellar);
+        content.toggle("screen.survival_elements.config.mechanic.greenhouse",
+                MechanicsConfig.greenhouse(), MechanicsConfig::setGreenhouse);
         content.toggle("screen.survival_elements.config.mechanic.cold_storage",
                 MechanicsConfig.coldStorage(), MechanicsConfig::setColdStorage);
         content.toggle("screen.survival_elements.config.mechanic.sanity",

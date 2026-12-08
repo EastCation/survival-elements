@@ -8,25 +8,16 @@ import dev.architectury.event.events.client.ClientTickEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.TrapDoorBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
-
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
 
 public final class SanityEffects {
     private static final int DISTURBANCE_TICKS = 44;
     private static final int WIND_TICKS = 26;
     private static final RandomSource RANDOM = RandomSource.create();
-    private static final Map<Long, Boolean> KNOWN_DOORS = new HashMap<>();
 
     private static @Nullable LocalPlayer lastPlayer;
     private static SanityStage lastStage = SanityStage.LUCID;
@@ -34,8 +25,6 @@ public final class SanityEffects {
     private static int visualDelay;
     private static int disturbance;
     private static int windTicks;
-    private static int windCooldown;
-    private static int doorScanDelay;
 
     private SanityEffects() {
     }
@@ -44,14 +33,23 @@ public final class SanityEffects {
         ClientTickEvent.CLIENT_POST.register(SanityEffects::tick);
     }
 
+    /** Called when the server reports a cold draft from a registered structure. */
+    public static void draft() {
+        if (HudConfig.cellarWind()) {
+            windTicks = WIND_TICKS;
+        }
+    }
+
     private static void tick(Minecraft minecraft) {
         LocalPlayer player = ClimateHud.visiblePlayer();
         if (player == null) {
             reset();
             return;
         }
+        if (windTicks > 0) {
+            windTicks--;
+        }
         tickSanity(minecraft, player);
-        tickCellarWind(player);
     }
 
     private static void tickSanity(Minecraft minecraft, LocalPlayer player) {
@@ -97,62 +95,6 @@ public final class SanityEffects {
                     }
                 }
             }
-        }
-    }
-
-    /**
-     * A draft rolls out when the player opens a door in a cellar or other covered space.
-     * The scan is cheap (a few block lookups twice a second) and only compares door
-     * states, so it does not affect normal play.
-     */
-    private static void tickCellarWind(LocalPlayer player) {
-        if (windTicks > 0) {
-            windTicks--;
-        }
-        if (!HudConfig.cellarWind()) {
-            if (!KNOWN_DOORS.isEmpty()) {
-                KNOWN_DOORS.clear();
-            }
-            return;
-        }
-        if (windCooldown > 0) {
-            windCooldown--;
-        }
-        if (--doorScanDelay > 0) {
-            return;
-        }
-        doorScanDelay = 10;
-
-        BlockPos origin = player.blockPosition();
-        boolean draft = false;
-        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-8, -5, -8), origin.offset(8, 5, 8))) {
-            BlockState state = player.level().getBlockState(pos);
-            boolean open;
-            if (state.getBlock() instanceof DoorBlock) {
-                open = state.getValue(DoorBlock.OPEN);
-            } else if (state.getBlock() instanceof TrapDoorBlock) {
-                open = state.getValue(TrapDoorBlock.OPEN);
-            } else {
-                continue;
-            }
-            Boolean previous = KNOWN_DOORS.put(pos.asLong(), open);
-            if (open && previous != null && !previous
-                    && !player.level().canSeeSky(pos)
-                    && player.distanceToSqr(Vec3.atCenterOf(pos)) < 25.0) {
-                draft = true;
-            }
-        }
-        Iterator<Map.Entry<Long, Boolean>> doors = KNOWN_DOORS.entrySet().iterator();
-        while (doors.hasNext()) {
-            BlockPos pos = BlockPos.of(doors.next().getKey());
-            if (pos.distSqr(origin) > 256) {
-                doors.remove();
-            }
-        }
-        if (draft && windCooldown == 0) {
-            player.playSound(SoundEvents.BREEZE_WIND_CHARGE_BURST.value(), 0.45f, 0.68f);
-            windTicks = WIND_TICKS;
-            windCooldown = 50;
         }
     }
 

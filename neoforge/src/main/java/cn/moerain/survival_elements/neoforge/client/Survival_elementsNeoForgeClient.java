@@ -8,8 +8,12 @@ import cn.moerain.survival_elements.client.SurvivalSettings;
 import cn.moerain.survival_elements.client.FoodFreshnessTooltip;
 import cn.moerain.survival_elements.client.SanityEffects;
 import cn.moerain.survival_elements.client.SoulEnchantingScreen;
+import cn.moerain.survival_elements.client.StructurePromptScreen;
+import cn.moerain.survival_elements.climate.StructureDraftHook;
+import cn.moerain.survival_elements.climate.StructurePromptHook;
 import cn.moerain.celestia.setting.client.CelestiaSettingsScreen;
 import cn.moerain.survival_elements.enchanting.SurvivalContent;
+import dev.architectury.event.events.client.ClientTickEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -27,6 +31,9 @@ import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 public final class Survival_elementsNeoForgeClient {
     public Survival_elementsNeoForgeClient(IEventBus modBus, ModContainer container) {
         ClientToastHook.set(ClimateToasts::show);
+        StructurePromptHook.set(StructurePromptScreen::open);
+        StructureDraftHook.set(SanityEffects::draft);
+        ClientTickEvent.CLIENT_POST.register(client -> StructurePromptScreen.tickQueue());
         modBus.addListener(this::registerHud);
         modBus.addListener(this::registerScreens);
         IConfigScreenFactory config = (modContainer, parent) ->

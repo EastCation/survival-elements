@@ -6,6 +6,7 @@ import cn.moerain.survival_elements.config.MechanicsConfig;
 import dev.architectury.event.events.common.PlayerEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -62,10 +63,12 @@ public final class ClimateSystem {
 
         ServerLevel level = serverPlayer.level();
         IceCellar.Scan cellar = MechanicsConfig.iceCellar() ? IceCellar.scan(serverPlayer, level) : null;
+        boolean registeredCellar = MechanicsConfig.iceCellar() && StructureRegistry.inside(level,
+                BlockPos.containing(serverPlayer.getEyePosition()), StructureKind.ICE_CELLAR) != null;
         ClimateState state = currentState(player);
         if (MechanicsConfig.temperature()) {
             state = state.step(
-                    ClimateEnvironment.sample(serverPlayer, level, cellar != null && cellar.valid()),
+                    ClimateEnvironment.sample(serverPlayer, level, registeredCellar || (cellar != null && cellar.valid())),
                     ArmorProtection.wornBy(player), UPDATE_INTERVAL);
             setAndSync(serverPlayer, state);
         }

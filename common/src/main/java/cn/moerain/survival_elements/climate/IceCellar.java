@@ -61,7 +61,8 @@ public final class IceCellar {
 
     /** Scans the room that contains {@code origin}. */
     static @Nullable Scan scan(ServerLevel level, BlockPos origin) {
-        if (!isInterior(level.getBlockState(origin)) || !level.hasChunksAt(origin, origin)) {
+        if (!RoomChecks.isInterior(level.getBlockState(origin)) || !level.hasChunksAt(origin, origin)
+                || !RoomChecks.isCovered(level, origin)) {
             return null;
         }
 
@@ -81,7 +82,7 @@ public final class IceCellar {
                         || !level.hasChunksAt(next, next)) {
                     return null;
                 }
-                if (!isInterior(level.getBlockState(next))) {
+                if (!RoomChecks.isInterior(level.getBlockState(next))) {
                     continue;
                 }
                 visited.add(next);
@@ -117,7 +118,7 @@ public final class IceCellar {
         for (BlockPos pos : visited) {
             for (Direction direction : Direction.values()) {
                 BlockPos next = pos.relative(direction);
-                if (!visited.contains(next) && !isSealing(level.getBlockState(next))) {
+                if (!visited.contains(next) && !RoomChecks.isSealing(level.getBlockState(next))) {
                     return null;
                 }
             }
@@ -179,13 +180,14 @@ public final class IceCellar {
         UUID id = player.getUUID();
         Memory previous = MEMORY.get(id);
         boolean changed = previous == null || !previous.anchor().equals(scan.min()) || previous.valid() != scan.valid();
+        boolean registered = StructureRegistry.inside(level, scan.min(), StructureKind.ICE_CELLAR) != null;
 
         if (changed) {
             if (scan.valid()) {
                 ModProgress.award(player, ModProgress.ICE_CELLAR);
             }
             boolean ready = previous == null || now - previous.lastNotice() >= NOTICE_COOLDOWN;
-            if (ready) {
+            if (ready && !registered) {
                 if (scan.valid()) {
                     ClimateSystem.toast(player,
                             Component.translatable("toast.survival_elements.ice_cellar.title"),
@@ -220,23 +222,14 @@ public final class IceCellar {
 
     private static @Nullable BlockPos findOrigin(ServerPlayer player, ServerLevel level) {
         BlockPos feet = BlockPos.containing(player.getX(), player.getY() + 0.1, player.getZ());
-        if (isInterior(level.getBlockState(feet))) {
+        if (RoomChecks.isInterior(level.getBlockState(feet))) {
             return feet;
         }
         BlockPos head = BlockPos.containing(player.getEyePosition());
-        if (isInterior(level.getBlockState(head))) {
+        if (RoomChecks.isInterior(level.getBlockState(head))) {
             return head;
         }
         return null;
-    }
-
-    private static boolean isInterior(BlockState state) {
-        return !isSealing(state);
-    }
-
-    private static boolean isSealing(BlockState state) {
-        return state.isSolid() || state.is(BlockTags.DOORS) || state.is(BlockTags.TRAPDOORS)
-                || state.is(BlockTags.FENCE_GATES);
     }
 
     private static boolean isIceOrSnow(BlockState state) {

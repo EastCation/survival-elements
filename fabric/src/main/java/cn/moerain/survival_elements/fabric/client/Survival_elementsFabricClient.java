@@ -8,7 +8,11 @@ import cn.moerain.survival_elements.client.SurvivalSettings;
 import cn.moerain.survival_elements.client.FoodFreshnessTooltip;
 import cn.moerain.survival_elements.client.SanityEffects;
 import cn.moerain.survival_elements.client.SoulEnchantingScreen;
+import cn.moerain.survival_elements.client.StructurePromptScreen;
+import cn.moerain.survival_elements.climate.StructureDraftHook;
+import cn.moerain.survival_elements.climate.StructurePromptHook;
 import cn.moerain.survival_elements.enchanting.SurvivalContent;
+import dev.architectury.event.events.client.ClientTickEvent;
 import dev.architectury.registry.client.gui.MenuScreenRegistry;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -24,6 +28,9 @@ public final class Survival_elementsFabricClient implements ClientModInitializer
     @Override
     public void onInitializeClient() {
         ClientToastHook.set(ClimateToasts::show);
+        StructurePromptHook.set(StructurePromptScreen::open);
+        StructureDraftHook.set(SanityEffects::draft);
+        ClientTickEvent.CLIENT_POST.register(client -> StructurePromptScreen.tickQueue());
         MenuScreenRegistry.registerScreenFactory(SurvivalContent.SOUL_MENU.get(), SoulEnchantingScreen::new);
         SurvivalSettings.register();
         FoodFreshnessTooltip.init();

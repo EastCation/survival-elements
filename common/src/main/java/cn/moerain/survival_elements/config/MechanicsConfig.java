@@ -28,6 +28,7 @@ public final class MechanicsConfig {
     private static boolean foodSpoilage = true;
     private static boolean temperature = true;
     private static boolean iceCellar = true;
+    private static boolean greenhouse = true;
     private static boolean coldStorage = true;
     private static boolean sanity = true;
     private static boolean luck = true;
@@ -70,6 +71,19 @@ public final class MechanicsConfig {
         load();
         if (iceCellar != value) {
             iceCellar = value;
+            save();
+        }
+    }
+
+    public static synchronized boolean greenhouse() {
+        load();
+        return greenhouse;
+    }
+
+    public static synchronized void setGreenhouse(boolean value) {
+        load();
+        if (greenhouse != value) {
+            greenhouse = value;
             save();
         }
     }
@@ -130,6 +144,7 @@ public final class MechanicsConfig {
             foodSpoilage = GsonHelper.getAsBoolean(root, "food_spoilage", foodSpoilage);
             temperature = GsonHelper.getAsBoolean(root, "temperature", temperature);
             iceCellar = GsonHelper.getAsBoolean(root, "ice_cellar", iceCellar);
+            greenhouse = GsonHelper.getAsBoolean(root, "greenhouse", greenhouse);
             coldStorage = GsonHelper.getAsBoolean(root, "cold_storage", coldStorage);
             sanity = GsonHelper.getAsBoolean(root, "sanity", sanity);
             luck = GsonHelper.getAsBoolean(root, "luck", luck);
@@ -144,6 +159,7 @@ public final class MechanicsConfig {
             root.addProperty("food_spoilage", foodSpoilage);
             root.addProperty("temperature", temperature);
             root.addProperty("ice_cellar", iceCellar);
+            root.addProperty("greenhouse", greenhouse);
             root.addProperty("cold_storage", coldStorage);
             root.addProperty("sanity", sanity);
             root.addProperty("luck", luck);
