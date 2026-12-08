@@ -34,30 +34,6 @@ public final class SurvivalSettings {
         registry.register(category("appearance", 10, SurvivalSettings::buildAppearance));
         registry.register(category("gameplay", 20, SurvivalSettings::buildGameplay));
         registry.register(category("other", 50, SurvivalSettings::buildOther));
-
-        if (System.getenv("SE_STORE_DEBUG") != null
-                || Boolean.getBoolean("survival_elements.debugStore")) {
-            String mode = System.getenv().getOrDefault("SE_STORE_DEBUG", "");
-            boolean[] opened = {false};
-            dev.architectury.event.events.client.ClientTickEvent.CLIENT_POST.register(client -> {
-                if (opened[0]
-                        || !(client.gui.screen() instanceof net.minecraft.client.gui.screens.TitleScreen)) {
-                    return;
-                }
-                cn.moerain.survival_elements.client.store.StoreModel.Index cached =
-                        cn.moerain.survival_elements.client.store.StoreClient.cachedIndex();
-                if (cached == null || cached.packages().isEmpty()) {
-                    return;
-                }
-                opened[0] = true;
-                if ("detail".equals(mode)) {
-                    client.gui.setScreen(new cn.moerain.survival_elements.client.store.StoreDetailScreen(
-                            null, cached.packages().get(0), cached));
-                } else {
-                    client.gui.setScreen(StoreScreen.open(null));
-                }
-            });
-        }
     }
 
     private static cn.moerain.celestia.setting.api.SettingsCategory category(

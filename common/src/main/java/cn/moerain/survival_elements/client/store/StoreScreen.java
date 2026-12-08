@@ -342,7 +342,8 @@ public final class StoreScreen extends Screen {
         if (super.mouseClicked(event, doubleClick)) {
             return true;
         }
-        if (event.button() != 0 || index == null) {
+        // In 26.3 input, mouse button ids follow SDL: left is 1.
+        if (event.button() != 1 || index == null) {
             return false;
         }
         int mouseX = (int) event.x();
