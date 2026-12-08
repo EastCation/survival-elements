@@ -38,6 +38,7 @@ dependencies {
 
     common(project(path: ':common')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionNeoForge')
+    implementation("cn.moerain:CelestiasSettingScreen-common:0.1.0") { transitive = false }
     implementation "org.mozilla:rhino:$rootProject.rhino_version"
     shadowBundle "org.mozilla:rhino:$rootProject.rhino_version"
 }

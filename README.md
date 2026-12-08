@@ -20,6 +20,7 @@
 - **游戏进度**：独立的“生存要素”进度页签，记录冷热水、冰窖、倒下的树、灵魂附魔与幸运护符等里程碑。
 - **倒下的树**：砍掉自然树最底部的原木会让整棵树绕树桩倒下，落地后才掉落原木和树叶；支持不同树种、连锁倒树、压伤、镜头震动、雨天湿木和寒冷群系回暖。玩家建造的木头结构不会被推倒。
 - **ZIP 扩展包**：把扩展 ZIP 放进 `se/` 即可加载资源、数据、配置和 JavaScript 脚本；支持版本校验、依赖、加载顺序、单项禁用与确定性排序。
+- **在线插件商店**：在“其他”页打开插件商店，像基岩版市场一样浏览轮播推荐与卡片列表，查看作者、版本、截图和说明，一键下载到 `se/`（自动校验 SHA-256），重启后生效。
 - **食物腐烂（官方扩展包）**：把官方 `FoodSpoilage` 扩展放进 `se/`，食物会随时间变质；肉类和鱼类变成腐肉，其他食物变成毒马铃薯，冰窖和寒冷群系可延缓腐烂。
 
 ## 环境要求
@@ -32,17 +33,18 @@
 | Fabric API | 0.167.0+26.3 |
 | NeoForge | 26.3.0.119+ |
 | Architectury API | 22.1.7+ |
+| Celestia's Setting Screen | 0.1.0+ |
 | Mod Menu（Fabric，可选） | 21.0.1+ |
 
 ## 安装
 
-1. 安装对应加载器的 Minecraft 26.3 与 Architectury API。
+1. 安装对应加载器的 Minecraft 26.3、Architectury API 与 Celestia's Setting Screen。
 2. Fabric 还需要 Fabric API；NeoForge 不需要额外前置。
-3. 把 `SurvivalElements-fabric-1.2.4.jar` 或 `SurvivalElements-neoforge-1.2.4.jar` 放进 `mods/`。
+3. 把 `SurvivalElements-fabric-1.3.0.jar` 或 `SurvivalElements-neoforge-1.3.0.jar` 放进 `mods/`。
 4. 设置页可以从原版选项、Fabric Mod Menu 或 NeoForge 模组列表进入。
-5. 想要食物腐烂，再把发布页的 `FoodSpoilage-1.0.0.zip` 放进 `se/`。
+5. 想要食物腐烂，打开游戏内的“设置 → 其他 → 插件市场”一键下载，或把发布页的 `FoodSpoilage-1.0.0.zip` 放进 `se/`。
 
-专用服务器只需安装服务端对应的 JAR；扩展包需要同时放进客户端和服务端的 `se/` 才会同步资源与脚本。
+专用服务器需要同时安装服务端的 JAR 与 Celestia's Setting Screen；扩展包需要同时放进客户端和服务端的 `se/` 才会同步资源与脚本。
 
 ## 配置
 
@@ -61,6 +63,8 @@
 $env:JAVA_HOME='<JDK 25 路径>'
 gradle build
 ```
+
+设置界面由独立的 [Celestia's Setting Screen](https://github.com/EastCation/celestias-setting-screen) 提供。首次构建前需要先在该项目里执行一次 `gradle publishToMavenLocal`，本项目的 `mavenLocal()` 依赖才能解析。
 
 产物位于 `fabric/build/libs/` 与 `neoforge/build/libs/`。
 

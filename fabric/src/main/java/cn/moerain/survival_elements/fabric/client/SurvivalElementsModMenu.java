@@ -1,9 +1,8 @@
 package cn.moerain.survival_elements.fabric.client;
 
-import cn.moerain.survival_elements.client.SurvivalConfigScreen;
+import cn.moerain.celestia.setting.client.CelestiaSettingsScreen;
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
-import net.minecraft.client.Minecraft;
 
 /**
  * Optional Mod Menu bridge. Fabric Loader only creates this class when Mod Menu
@@ -12,6 +11,6 @@ import net.minecraft.client.Minecraft;
 public final class SurvivalElementsModMenu implements ModMenuApi {
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
-        return parent -> new SurvivalConfigScreen(parent, Minecraft.getInstance().options);
+        return CelestiaSettingsScreen::createScreen;
     }
 }

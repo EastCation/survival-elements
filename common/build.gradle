@@ -8,4 +8,5 @@ dependencies {
 
     implementation "dev.architectury:architectury:$rootProject.architectury_api_version"
     implementation "org.mozilla:rhino:$rootProject.rhino_version"
+    compileOnly("cn.moerain:CelestiasSettingScreen-common:0.1.0") { transitive = false }
 }

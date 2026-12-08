@@ -34,7 +34,8 @@
     "minecraft": "~26.3",
     "java": ">=25",
     "architectury": ">=22.1.7",
-    "fabric-api": ">=0.166.2"
+    "fabric-api": ">=0.166.2",
+    "celestias_setting_screen": ">=0.1.0"
   },
   "suggests": {
     "modmenu": "*"

@@ -4,11 +4,11 @@ import cn.moerain.survival_elements.Survival_elements;
 import cn.moerain.survival_elements.client.ClimateHud;
 import cn.moerain.survival_elements.client.ClimateToasts;
 import cn.moerain.survival_elements.client.ClientToastHook;
-import cn.moerain.survival_elements.client.ConfigScreens;
+import cn.moerain.survival_elements.client.SurvivalSettings;
 import cn.moerain.survival_elements.client.FoodFreshnessTooltip;
 import cn.moerain.survival_elements.client.SanityEffects;
 import cn.moerain.survival_elements.client.SoulEnchantingScreen;
-import cn.moerain.survival_elements.client.SurvivalConfigScreen;
+import cn.moerain.celestia.setting.client.CelestiaSettingsScreen;
 import cn.moerain.survival_elements.enchanting.SurvivalContent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -30,9 +30,9 @@ public final class Survival_elementsNeoForgeClient {
         modBus.addListener(this::registerHud);
         modBus.addListener(this::registerScreens);
         IConfigScreenFactory config = (modContainer, parent) ->
-                new SurvivalConfigScreen(parent, Minecraft.getInstance().options);
+                CelestiaSettingsScreen.createScreen(parent);
         container.registerExtensionPoint(IConfigScreenFactory.class, config);
-        ConfigScreens.init();
+        SurvivalSettings.register();
         FoodFreshnessTooltip.init();
         SanityEffects.init();
     }
