@@ -22,10 +22,20 @@ public final class HudConfig {
         TOP_LEFT,
         TOP_RIGHT,
         BOTTOM_LEFT,
-        BOTTOM_RIGHT;
+        BOTTOM_RIGHT,
+        ABOVE_HOTBAR;
 
         public boolean bottom() {
             return this == BOTTOM_LEFT || this == BOTTOM_RIGHT;
+        }
+
+        public boolean aboveHotbar() {
+            return this == ABOVE_HOTBAR;
+        }
+
+        /** True when the layout uses the band above the vanilla hotbar. */
+        public boolean reservesBottomSpace() {
+            return bottom() || aboveHotbar();
         }
 
         public boolean right() {

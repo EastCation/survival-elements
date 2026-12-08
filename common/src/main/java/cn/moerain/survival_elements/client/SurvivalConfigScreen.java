@@ -8,6 +8,7 @@ import dev.architectury.platform.Platform;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -24,6 +25,8 @@ import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
 import net.minecraft.client.gui.screens.options.controls.ControlsScreen;
 import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
 import net.minecraft.client.gui.screens.telemetry.TelemetryInfoScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
 
@@ -69,6 +72,8 @@ public final class SurvivalConfigScreen extends Screen {
     private int previewX = -1;
     private int previewY = -1;
     private int previewWidth;
+    private int sodiumPage = -1;
+    private int advancedScroll;
 
     public SurvivalConfigScreen(@Nullable Screen lastScreen, Options options) {
         super(Component.translatable("screen.survival_elements.config"));
@@ -103,11 +108,16 @@ public final class SurvivalConfigScreen extends Screen {
 
         int y = PANEL_TOP + 10;
         for (Category value : Category.values()) {
+            if (value == Category.ADVANCED && !advancedGraphicsAvailable()) {
+                continue;
+            }
             Category target = value;
             Component label = Component.literal((category == target ? "▶ " : "  ") + value.label().getString());
             Button button = Button.builder(label, pressed -> {
                         category = target;
                         scroll = 0;
+                        advancedScroll = 0;
+                        sodiumPage = -1;
                         rebuildWidgets();
                     })
                     .bounds(sidebarX, y, sidebarButtonWidth, SIDEBAR_BUTTON_HEIGHT)
@@ -124,10 +134,14 @@ public final class SurvivalConfigScreen extends Screen {
                 .tooltip(Tooltip.create(Component.translatable("screen.survival_elements.config.check_updates.tooltip")))
                 .build());
 
+        if (category == Category.ADVANCED && !advancedGraphicsAvailable()) {
+            category = Category.VANILLA;
+        }
         switch (category) {
             case APPEARANCE -> buildAppearance();
             case GAMEPLAY -> buildGameplay();
             case VANILLA -> buildVanilla();
+            case ADVANCED -> buildAdvanced();
             case OTHER -> buildOther();
         }
 
@@ -224,8 +238,10 @@ public final class SurvivalConfigScreen extends Screen {
                         : "screen.survival_elements.config.subpage_style.vanilla"),
                 HudConfig::setRestyleVanillaScreens);
         newLine();
-        action("screen.survival_elements.config.vanilla.video",
-                () -> open(new VideoSettingsScreen(this, minecraft, options)));
+        if (!SodiumCompat.available()) {
+            action("screen.survival_elements.config.vanilla.video",
+                    () -> open(new VideoSettingsScreen(this, minecraft, options)));
+        }
         action("screen.survival_elements.config.vanilla.sound",
                 () -> open(new SoundOptionsScreen(this, options)));
         action("screen.survival_elements.config.vanilla.controls",
@@ -245,6 +261,152 @@ public final class SurvivalConfigScreen extends Screen {
                 () -> open(new OnlineOptionsScreen(this, options)));
         action("screen.survival_elements.config.vanilla.credits",
                 () -> open(new CreditsAndAttributionScreen(this)));
+    }
+
+    private void buildAdvanced() {
+        columnCount = 1;
+        columnWidth = Math.min(contentWidth, 420);
+
+        if (sodiumPage >= 0) {
+            buildSodiumPage();
+            return;
+        }
+
+        List<SodiumCompat.PageView> pages = SodiumCompat.pages();
+
+        section("screen.survival_elements.config.advanced_display.vanilla_video");
+        action("screen.survival_elements.config.advanced_display.vanilla_display",
+                this::openVanillaVideo);
+        action("screen.survival_elements.config.advanced_display.vanilla_quality",
+                this::openVanillaVideo);
+        action("screen.survival_elements.config.advanced_display.vanilla_preferences",
+                this::openVanillaVideo);
+        newLine();
+
+        section("screen.survival_elements.config.advanced_display.sodium");
+        if (SodiumCompat.available()) {
+            boolean any = false;
+            for (int i = 0; i < pages.size(); i++) {
+                SodiumCompat.PageView page = pages.get(i);
+                if (!isSodium(page)) {
+                    continue;
+                }
+                any = true;
+                sodiumLink(page, i);
+            }
+            if (!any) {
+                unavailableLine();
+            }
+        } else {
+            unavailableLine();
+        }
+        newLine();
+
+        section("screen.survival_elements.config.advanced_display.iris");
+        if (IrisCompat.available()) {
+            action("screen.survival_elements.config.advanced_display.iris.shader_packs",
+                    this::openIris);
+            action("screen.survival_elements.config.advanced_display.iris.open",
+                    this::openIris);
+        } else {
+            unavailableLine();
+        }
+        newLine();
+
+        // Any other mod that registers config pages through Sodium (Sodium
+        // Extra, for example) is listed automatically with its own pages.
+        java.util.Set<String> rendered = new java.util.LinkedHashSet<>();
+        for (int i = 0; i < pages.size(); i++) {
+            SodiumCompat.PageView page = pages.get(i);
+            if (isSodium(page) || isIris(page) || !rendered.add(page.modId())) {
+                continue;
+            }
+            String name = page.modName() == null || page.modName().isBlank()
+                    ? page.modId()
+                    : page.modName();
+            heading(Component.literal(name));
+            for (int j = i; j < pages.size(); j++) {
+                SodiumCompat.PageView candidate = pages.get(j);
+                if (page.modId().equals(candidate.modId())) {
+                    sodiumLink(candidate, j);
+                }
+            }
+            newLine();
+        }
+    }
+
+    private void buildSodiumPage() {
+        List<SodiumCompat.PageView> pages = SodiumCompat.pages();
+        if (sodiumPage >= pages.size()) {
+            sodiumPage = -1;
+            buildAdvanced();
+            return;
+        }
+        action("screen.survival_elements.config.advanced_display.back", () -> {
+            sodiumPage = -1;
+            scroll = advancedScroll;
+            rebuildWidgets();
+        });
+        newLine();
+
+        SodiumCompat.PageView page = pages.get(sodiumPage);
+        heading(page.name());
+        if (page.external() != null) {
+            action(page.name(), null, () -> page.external().accept(this));
+            return;
+        }
+        for (SodiumCompat.GroupView group : page.groups()) {
+            if (group.name() != null && !group.name().getString().isBlank()) {
+                heading(group.name());
+            }
+            for (SodiumCompat.OptionView option : group.options()) {
+                sodiumOption(option);
+            }
+            newLine();
+        }
+    }
+
+    private void sodiumLink(SodiumCompat.PageView page, int index) {
+        action(page.name(), null, () -> {
+            if (page.external() != null) {
+                page.external().accept(this);
+                return;
+            }
+            advancedScroll = scroll;
+            sodiumPage = index;
+            scroll = 0;
+            rebuildWidgets();
+        });
+    }
+
+    private void unavailableLine() {
+        line(Component.translatable("screen.survival_elements.config.advanced_display.not_installed"),
+                0xFF8B98AA);
+        cursorY += 18;
+    }
+
+    private static boolean isSodium(SodiumCompat.PageView page) {
+        return "sodium".equalsIgnoreCase(page.modId());
+    }
+
+    private static boolean isIris(SodiumCompat.PageView page) {
+        return "iris".equalsIgnoreCase(page.modId())
+                || "iris".equalsIgnoreCase(page.modName());
+    }
+
+    private static boolean advancedGraphicsAvailable() {
+        return SodiumCompat.available() || IrisCompat.available();
+    }
+
+    private void openVanillaVideo() {
+        open(new VideoSettingsScreen(this, minecraft, options));
+    }
+
+    private void openIris() {
+        Screen screen = IrisCompat.shaderPackScreen(this);
+        if (screen != null) {
+            open(screen);
+        }
     }
 
     private void buildOther() {
@@ -283,8 +445,12 @@ public final class SurvivalConfigScreen extends Screen {
     /** A fixed heading for the selected category is drawn directly in extractRenderState. */
 
     private void section(String key) {
+        heading(Component.translatable(key));
+    }
+
+    private void heading(Component text) {
         newLine();
-        line(Component.literal("-> " + Component.translatable(key).getString()), 0xFFF0F5FD);
+        line(Component.literal("-> ").append(text), 0xFFF0F5FD);
         cursorY += 20;
     }
 
@@ -334,6 +500,120 @@ public final class SurvivalConfigScreen extends Screen {
             button.active = false;
         }
         addControl(button);
+    }
+
+    private void action(Component label, @Nullable Component tooltip, Runnable action) {
+        Button button = Button.builder(label, pressed -> action.run()).build();
+        applyTooltip(button, tooltip);
+        addControl(button);
+    }
+
+    private void sodiumOption(SodiumCompat.OptionView option) {
+        switch (option.kind()) {
+            case SodiumCompat.OptionView.BOOLEAN -> {
+                Component label = sodiumMessage(option, Component.translatable(option.booleanValue()
+                        ? "screen.survival_elements.config.on"
+                        : "screen.survival_elements.config.off"));
+                Button button = Button.builder(label, pressed -> {
+                    option.toggleBoolean();
+                    rebuildWidgets();
+                }).build();
+                button.active = option.enabled();
+                applyTooltip(button, option.tooltip());
+                addControl(button);
+            }
+            case SodiumCompat.OptionView.ENUM -> {
+                Object current = option.enumValues().isEmpty()
+                        ? null
+                        : option.enumValues().get(Math.max(0, option.enumIndex()));
+                Component value = current == null
+                        ? Component.literal("-")
+                        : SodiumCompat.formatEnumeration(option, current);
+                Button button = Button.builder(sodiumMessage(option, value), pressed -> {
+                    option.cycleEnum();
+                    rebuildWidgets();
+                }).build();
+                button.active = option.enabled() && !option.enumValues().isEmpty();
+                applyTooltip(button, option.tooltip());
+                addControl(button);
+            }
+            case SodiumCompat.OptionView.INTEGER -> addControl(new SodiumSlider(option));
+            case SodiumCompat.OptionView.ACTION -> {
+                Button button = Button.builder(option.name(), pressed -> {
+                    if (option.action() != null) {
+                        option.action().accept(this);
+                    }
+                }).build();
+                button.active = option.enabled();
+                applyTooltip(button, option.tooltip());
+                addControl(button);
+            }
+            default -> {
+            }
+        }
+    }
+
+    private static Component sodiumMessage(SodiumCompat.OptionView option, Component value) {
+        return Component.empty().append(option.name()).append(Component.literal(": ")).append(value);
+    }
+
+    private static void applyTooltip(AbstractWidget widget, @Nullable Component tooltip) {
+        if (tooltip != null && !tooltip.getString().isEmpty()) {
+            widget.setTooltip(Tooltip.create(tooltip));
+        }
+    }
+
+    private final class SodiumSlider extends AbstractSliderButton {
+        private final SodiumCompat.OptionView option;
+
+        private SodiumSlider(SodiumCompat.OptionView option) {
+            super(0, 0, columnWidth, 20,
+                    sodiumMessage(option, SodiumCompat.formatInteger(option, option.integerValue())),
+                    fraction(option, option.integerValue()));
+            this.option = option;
+            this.active = option.enabled();
+            applyTooltip(this, option.tooltip());
+        }
+
+        private int steppedValue() {
+            int range = option.integerMax() - option.integerMin();
+            int raw = option.integerMin() + (int) Math.round(value * range);
+            int snapped = option.integerMin() + Math.round(
+                    (raw - option.integerMin()) / (float) option.integerStep()) * option.integerStep();
+            return Math.clamp(snapped, option.integerMin(), option.integerMax());
+        }
+
+        @Override
+        protected void updateMessage() {
+            setMessage(sodiumMessage(option, SodiumCompat.formatInteger(option, steppedValue())));
+        }
+
+        @Override
+        protected void applyValue() {
+            option.setInteger(steppedValue());
+        }
+
+        @Override
+        public void onRelease(MouseButtonEvent event) {
+            super.onRelease(event);
+            SodiumCompat.applyAll();
+            rebuildWidgets();
+        }
+
+        @Override
+        public boolean keyPressed(KeyEvent event) {
+            boolean handled = super.keyPressed(event);
+            if (handled) {
+                SodiumCompat.applyAll();
+                rebuildWidgets();
+            }
+            return handled;
+        }
+
+        private static double fraction(SodiumCompat.OptionView option, int value) {
+            int range = option.integerMax() - option.integerMin();
+            return range <= 0 ? 0.0 : (value - option.integerMin()) / (double) range;
+        }
     }
 
     private void addControl(AbstractWidget widget) {
@@ -495,6 +775,7 @@ public final class SurvivalConfigScreen extends Screen {
         APPEARANCE("screen.survival_elements.config.category.appearance"),
         GAMEPLAY("screen.survival_elements.config.category.gameplay"),
         VANILLA("screen.survival_elements.config.category.vanilla"),
+        ADVANCED("screen.survival_elements.config.advanced_display"),
         OTHER("screen.survival_elements.config.category.other");
 
         private final String key;

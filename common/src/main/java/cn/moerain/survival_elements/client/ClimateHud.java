@@ -53,7 +53,7 @@ public final class ClimateHud {
      * reserve anything because they do not share the bottom status area.
      */
     public static int height() {
-        if (!HudConfig.position().bottom()) {
+        if (!HudConfig.position().reservesBottomSpace()) {
             return 0;
         }
         LocalPlayer player = visiblePlayer();
@@ -64,7 +64,11 @@ public final class ClimateHud {
         if (climate == null) {
             return 0;
         }
-        return gridHeight(bars(player, climate).size());
+        BarSet set = barSet(player, climate);
+        if (HudConfig.position().aboveHotbar()) {
+            return classicHeight(set);
+        }
+        return gridHeight(set.flat().size());
     }
 
     /**
@@ -86,16 +90,22 @@ public final class ClimateHud {
         if (climate == null) {
             return;
         }
-        List<Bar> bars = bars(player, climate);
+        BarSet set = barSet(player, climate);
+        List<Bar> bars = set.flat();
         int count = bars.size();
         if (count == 0) {
+            return;
+        }
+
+        HudConfig.Position position = HudConfig.position();
+        if (position.aboveHotbar()) {
+            drawClassic(graphics, bottomTop, set);
             return;
         }
 
         int columns = Math.min(HudConfig.columns(), count);
         int rows = Math.ceilDiv(count, columns);
         int gridWidth = columns * BAR_WIDTH + (columns - 1) * GAP_X;
-        HudConfig.Position position = HudConfig.position();
         int originX = position.right() ? graphics.guiWidth() - gridWidth - MARGIN : MARGIN;
         // bottomTop is the y coordinate of the top of the band reserved above the
         // vanilla status bars, so bottom-anchored bars never cover the hotbar.
@@ -126,48 +136,81 @@ public final class ClimateHud {
         return rows * BAR_HEIGHT + (rows - 1) * GAP_Y;
     }
 
-    private static List<Bar> bars(LocalPlayer player, ClimateState climate) {
-        List<Bar> bars = new ArrayList<>();
+    private static BarSet barSet(LocalPlayer player, ClimateState climate) {
+        List<Bar> baseLeft = new ArrayList<>();
+        List<Bar> baseRight = new ArrayList<>();
         SanityState sanity = SanitySystem.state(player);
         if (!HudConfig.compatibilityMode()) {
-            bars.add(healthBar(player));
-            bars.add(armorBar(player));
+            baseLeft.add(healthBar(player));
+            baseLeft.add(armorBar(player));
         }
         if (HudConfig.showTemperature()) {
-            bars.add(temperatureBar(climate));
+            baseLeft.add(temperatureBar(climate));
         }
         if (HudConfig.showSanity() && sanity.isSynced()) {
             float value = sanity.value();
-            bars.add(new Bar(value / 100.0f, SanityStage.at(value).color(),
+            baseLeft.add(new Bar(value / 100.0f, SanityStage.at(value).color(),
                     Component.translatable("hud.survival_elements.sanity", (int) value), false));
         }
         if (!HudConfig.compatibilityMode()) {
-            bars.add(hungerBar(player));
-            bars.add(oxygenBar(player));
+            baseRight.add(hungerBar(player));
+            baseRight.add(oxygenBar(player));
         }
         if (HudConfig.showHumidity()) {
-            bars.add(new Bar(climate.humidity(), 0xFF306EAE,
+            baseRight.add(new Bar(climate.humidity(), 0xFF306EAE,
                     Component.translatable("hud.survival_elements.humidity", Math.round(climate.humidity() * 100)),
                     false));
         }
         if (HudConfig.showLuck()) {
             float luck = SurvivalElementsApi.getLuck(player);
-            bars.add(new Bar(luck / 100.0f, 0xFF816B2D,
+            baseRight.add(new Bar(luck / 100.0f, 0xFF816B2D,
                     Component.translatable("hud.survival_elements.luck", Math.round(luck)), false));
         }
 
+        List<Bar> addonLeft = new ArrayList<>();
+        List<Bar> addonRight = new ArrayList<>();
         int left = 0;
         int right = 0;
         for (HudBar bar : AddonRegistry.hudBars()) {
             if (bar.side() == HudSide.LEFT) {
                 if (left++ < MAX_ADDON_ROWS_PER_SIDE) {
-                    bars.add(addonBar(player, climate, bar));
+                    addonLeft.add(addonBar(player, climate, bar));
                 }
             } else if (right++ < MAX_ADDON_ROWS_PER_SIDE) {
-                bars.add(addonBar(player, climate, bar));
+                addonRight.add(addonBar(player, climate, bar));
             }
         }
-        return bars;
+        return new BarSet(baseLeft, baseRight, addonLeft, addonRight);
+    }
+
+    /**
+     * Draws the classic two-column layout centred above the hotbar, with both
+     * columns bottom-aligned so the last rows sit just above the status bars.
+     */
+    private static void drawClassic(GuiGraphicsExtractor graphics, int bottomTop, BarSet set) {
+        int centerX = graphics.guiWidth() / 2;
+        int bandBottom = bottomTop + classicHeight(set);
+        drawColumn(graphics, set.left(), centerX - 91, bandBottom);
+        drawColumn(graphics, set.right(), centerX + 10, bandBottom);
+    }
+
+    private static void drawColumn(GuiGraphicsExtractor graphics, List<Bar> bars, int x, int bandBottom) {
+        int rows = bars.size();
+        if (rows == 0) {
+            return;
+        }
+        // Bars are stored from the bottom of the column upward, matching the
+        // classic layout where health/hunger sat closest to the hotbar.
+        int y = bandBottom - GAP_Y - BAR_HEIGHT;
+        for (Bar bar : bars) {
+            drawBar(graphics, x, y, bar);
+            y -= BAR_HEIGHT + GAP_Y;
+        }
+    }
+
+    private static int classicHeight(BarSet set) {
+        int rows = Math.max(set.left().size(), set.right().size());
+        return rows <= 0 ? 0 : rows * BAR_HEIGHT + (rows - 1) * GAP_Y;
     }
 
     private static Bar healthBar(LocalPlayer player) {
@@ -281,6 +324,37 @@ public final class ClimateHud {
     private record Bar(float fill, int color, float extensionFill, int extensionColor, Component text, boolean blink) {
         private Bar(float fill, int color, Component text, boolean blink) {
             this(fill, color, 0.0f, 0, text, blink);
+        }
+    }
+
+    /**
+     * Bars split the same way the classic layout did: health/armor/temperature/
+     * sanity on the left, hunger/oxygen/humidity/luck on the right, plus add-on
+     * bars on their requested side.
+     */
+    private record BarSet(List<Bar> baseLeft, List<Bar> baseRight, List<Bar> addonLeft, List<Bar> addonRight) {
+        private List<Bar> flat() {
+            List<Bar> all = new ArrayList<>(baseLeft.size() + baseRight.size()
+                    + addonLeft.size() + addonRight.size());
+            all.addAll(baseLeft);
+            all.addAll(baseRight);
+            all.addAll(addonLeft);
+            all.addAll(addonRight);
+            return all;
+        }
+
+        private List<Bar> left() {
+            List<Bar> left = new ArrayList<>(baseLeft.size() + addonLeft.size());
+            left.addAll(baseLeft);
+            left.addAll(addonLeft);
+            return left;
+        }
+
+        private List<Bar> right() {
+            List<Bar> right = new ArrayList<>(baseRight.size() + addonRight.size());
+            right.addAll(baseRight);
+            right.addAll(addonRight);
+            return right;
         }
     }
 }

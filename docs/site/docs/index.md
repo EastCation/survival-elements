@@ -3,7 +3,7 @@
 **生存要素（Survival Elements）** 是面向 Minecraft **26.3** 的生存向模组，同时支持 **Fabric** 与 **NeoForge**。本页面向扩展开发者，介绍可用的扩展方式、数据与配置位置，以及各模块的行为约定。
 
 !!! info "玩家安装说明"
-    普通玩家请直接从 [GitHub Releases](https://github.com/EastCation/survival-elements/releases) 或 [Modrinth](https://modrinth.com/mod/survival-elements) 下载对应加载器的 JAR。当前版本为 **1.2.3**。
+    普通玩家请直接从 [GitHub Releases](https://github.com/EastCation/survival-elements/releases) 或 [Modrinth](https://modrinth.com/mod/survival-elements) 下载对应加载器的 JAR。当前版本为 **1.2.4**。
 
 ## 环境要求
 
@@ -63,7 +63,7 @@ Fabric 需要 Fabric API 与 Architectury API；NeoForge 只需要 Architectury 
 
 `compatibility_mode` 开启后，生命、饥饿、护甲和氧气保留原版显示，SE 只绘制温度、湿度、理智和幸运；关闭后由 SE 接管全部八项状态。该选项适合与其他修改 HUD 的模组共存。
 
-`hud_position` 可取 `top_left`、`top_right`、`bottom_left`、`bottom_right`；`hud_layout` 取 `vertical` 或 `horizontal`；`hud_columns` 为 1–4。底部布局会自动把原版状态栏向上让位，不会盖住快捷栏。
+`hud_position` 可取 `top_left`、`top_right`、`bottom_left`、`bottom_right`、`above_hotbar`；`hud_layout` 取 `vertical` 或 `horizontal`；`hud_columns` 为 1–4。底部布局会自动把原版状态栏向上让位，不会盖住快捷栏；`above_hotbar` 会恢复前几个版本的双列经典布局，固定把生命/护甲/温度/理智放在快捷栏左上方，把饥饿/氧气/湿度/幸运放在右上方。
 
 `hunger_blink` 在饥饿值低于三格时让饥饿条闪烁；`sanity_effects`、`cellar_wind`、`freezing_effect`、`heat_effect` 分别控制低理智干扰、地窖开门冷风、低温结冰与高温燥热效果。`restyle_vanilla_screens` 控制原版设置子页面（视频、声音、控制等）是否套用 SE 外壳；关闭后恢复 Minecraft 原始页面。
 
@@ -115,9 +115,11 @@ Fabric 需要 Fabric API 与 Architectury API；NeoForge 只需要 Architectury 
 
 ### 生存 HUD 与设置界面
 
-生命、饥饿/饱食、护甲、氧气、温度、湿度、理智与幸运条。状态栏支持四角定位、纵向/横向排布与 1–4 列，兼容模式下生命、饥饿、护甲、氧气保留原版显示。饥饿值过低时可以让饥饿条闪烁提醒。
+生命、饥饿/饱食、护甲、氧气、温度、湿度、理智与幸运条。状态栏支持四角定位、纵向/横向排布、1–4 列，以及物品栏上方的双列经典布局；兼容模式下生命、饥饿、护甲、氧气保留原版显示。饥饿值过低时可以让饥饿条闪烁提醒。
 
 游戏内的“选项”入口会打开带左侧分类栏的生存要素设置页：界面与视觉、游戏机制、原版设置、其他。原版的视频、声音、控制、语言、聊天、资源包、辅助功能、皮肤、遥测、在线选项与鸣谢页面仍可从“原版设置”进入；扩展管理、扩展文件夹与更新检查位于“其他”。所有设置项悬停时都有说明。
+
+安装 Sodium 或 Iris 后，左侧栏会多出“高级图形选项”页：原版视频设置按“显示”“品质与性能”“偏好设置”三个分类列出，Sodium 的每个设置页都会以 SE 原生控件呈现并通过 SE 自己的滚动条浏览，Iris 提供光影包入口；任何其他通过 Sodium 注册配置的模组（例如 Sodium Extra）也会自动追加到页面下方并显示自己的设置页。
 
 ### 游戏进度
 
