@@ -42,7 +42,7 @@ soul_resonance_example.zip
 ```
 
 - `se_version` 支持精确版本和 `*`。`1.0` 与 `1.0.0` 等价。`dependencies` 填其他 ZIP 的 ID，纯资源包可以省略 `entrypoint`。
-- Minecraft 26.3 的目录使用 `data/<namespace>/recipe/`、`loot_table/` 和 `enchantment/`。SE 也接受 `recipes/` 和 `loot_tables/` 作为前两者的别名。
+- Minecraft 26.4 的目录使用 `data/<namespace>/recipe/`、`loot_table/` 和 `enchantment/`。SE 也接受 `recipes/` 和 `loot_tables/` 作为前两者的别名。
 - 文件路径使用 `/`，不接受绝对路径、`.`、`..` 或重复路径。ZIP 不会解压到游戏目录。单包上限 64 MiB（压缩和解压后）、4,096 个条目，单个脚本、清单或配置上限 256 KiB。
 
 ## JavaScript API

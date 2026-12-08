@@ -4,7 +4,7 @@
 
 # 生存要素 · Survival Elements
 
-把体温、湿度、理智、幸运和灵魂附魔带进 Minecraft，并内置一个可独立开关的**倒下的树**模块。Minecraft **26.3**，同时支持 **Fabric** 与 **NeoForge**。
+把体温、湿度、理智、幸运和灵魂附魔带进 Minecraft，并内置一个可独立开关的**倒下的树**模块。Minecraft **26.4**，同时支持 **Fabric** 与 **NeoForge**。
 
 所有数值由服务端计算并同步，单人游戏和专用服务器行为一致。
 
@@ -61,14 +61,14 @@
 
 | 项目 | 版本 |
 | --- | --- |
-| Minecraft | 26.3 |
+| Minecraft | 26.4 |
 | Java | 25+ |
 | Fabric Loader | 0.20.1+ |
-| Fabric API | 0.167.0+26.3 |
-| NeoForge | 26.3.0.119+ |
+| Fabric API | 0.169.2+26.4 |
+| NeoForge | 26.4.0.0-beta+ |
 | Architectury API | 22.1.7+ |
 
-1. 安装对应加载器、Minecraft 26.3 和 **Architectury API**。
+1. 安装对应加载器、Minecraft 26.4 和 **Architectury API**。
 2. Fabric 玩家还需要 **Fabric API**；Mod Menu 为可选。
 3. 将对应加载器的 JAR 放进 `mods/`。
 4. 从原版选项、Mod Menu 或 NeoForge 模组列表打开设置页。

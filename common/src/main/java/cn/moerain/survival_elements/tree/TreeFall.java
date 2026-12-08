@@ -355,12 +355,12 @@ final class TreeFall {
     private void playImpactSound() {
         Vec3 at = pivot.add(direction.x * Math.min(shape.height(), 8) * 0.5, 0.4,
                 direction.z * Math.min(shape.height(), 8) * 0.5);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS,
-                shape.giant() ? 2.0f : 1.3f, 0.45f);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS,
-                shape.giant() ? 1.5f : 0.9f, 0.65f);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOD_FALL, SoundSource.BLOCKS,
-                shape.giant() ? 1.6f : 0.9f, 0.55f);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOD.breakSound().orElseThrow().value(),
+                SoundSource.BLOCKS, shape.giant() ? 2.0f : 1.3f, 0.45f);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.GRAVEL.breakSound().orElseThrow().value(),
+                SoundSource.BLOCKS, shape.giant() ? 1.5f : 0.9f, 0.65f);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.WOOD.fallSound().orElseThrow().value(),
+                SoundSource.BLOCKS, shape.giant() ? 1.6f : 0.9f, 0.55f);
         if (shape.giant()) {
             level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(),
                     SoundSource.BLOCKS, 0.65f, 0.55f);

@@ -140,7 +140,7 @@ public final class SurvivalSettings {
         content.section("screen.survival_elements.config.section.about");
         content.line(Component.translatable("screen.survival_elements.config.version",
                 Platform.getMod(Survival_elements.MOD_ID).getVersion()), 0xFFC5CFE0);
-        content.line(Component.literal("Minecraft 26.3 \u00B7 Fabric / NeoForge"), 0xFF8B98AA);
+        content.line(Component.literal("Minecraft 26.4 \u00B7 Fabric / NeoForge"), 0xFF8B98AA);
         content.newLine();
         content.action("screen.survival_elements.config.check_updates",
                 () -> openUrl("https://github.com/EastCation/survival-elements/releases/latest"));

@@ -64,11 +64,13 @@ public enum TreeType {
     }
 
     public SoundEvent tiltSound() {
-        return this == CHERRY ? SoundEvents.CHERRY_WOOD_HIT : SoundEvents.WOOD_HIT;
+        return (this == CHERRY ? SoundEvents.CHERRY_WOOD.hitSound() : SoundEvents.WOOD.hitSound())
+                .orElseThrow().value();
     }
 
     public SoundEvent crackSound() {
-        return this == CHERRY ? SoundEvents.CHERRY_WOOD_BREAK : SoundEvents.WOOD_BREAK;
+        return (this == CHERRY ? SoundEvents.CHERRY_WOOD.breakSound() : SoundEvents.WOOD.breakSound())
+                .orElseThrow().value();
     }
 
     public static TreeType of(String path) {

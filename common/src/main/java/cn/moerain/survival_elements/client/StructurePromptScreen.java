@@ -110,14 +110,14 @@ public final class StructurePromptScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.fill(left - 3, top - 3, left + WIDTH + 3, top + HEIGHT + 3, 0xCC0B1118);
         graphics.fill(left - 3, top - 3, left + WIDTH + 3, top - 2, 0xFF9FE7DF);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         Component title = Component.translatable(TEXT + "prompt.title");
         Component name = Component.translatable(TEXT + (kind == StructureKind.GREENHOUSE
                 ? "greenhouse" : "ice_cellar"));
@@ -126,7 +126,7 @@ public final class StructurePromptScreen extends Screen {
         graphics.centeredText(font, title, width / 2, top + 14, 0xFFF0F5FD);
         graphics.centeredText(font, name, width / 2, top + 34, 0xFF9FE7DF);
         graphics.textWithWordWrap(font, message, left + 22, top + 58, WIDTH - 44, 0xFFC5CFE0);
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     @Override

@@ -67,8 +67,8 @@ public final class SoulEnchantingScreen extends AbstractContainerScreen<SoulEnch
         for (int row = 0; row < ROWS; row++) {
             Button button = rows[row];
             int index = page * ROWS + row;
-            button.visible = index < menu.offers().size();
-            if (!button.visible) {
+            button.setVisible(index < menu.offers().size());
+            if (!button.isVisible()) {
                 continue;
             }
             var offer = menu.offers().get(index);
@@ -95,8 +95,8 @@ public final class SoulEnchantingScreen extends AbstractContainerScreen<SoulEnch
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, 0xFF576075);
         graphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, 0xFF1F2733);
         graphics.fill(leftPos + 7, topPos + 26, leftPos + imageWidth - 7, topPos + 112, 0xFF2B3544);
@@ -109,7 +109,7 @@ public final class SoulEnchantingScreen extends AbstractContainerScreen<SoulEnch
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         graphics.text(font, title, titleLabelX, titleLabelY, 0xFFF0F5FD, false);
         graphics.text(font, INVENTORY_LABEL, inventoryLabelX, inventoryLabelY, 0xFFC5CFE0, false);
         float sanity = menu.sanity();

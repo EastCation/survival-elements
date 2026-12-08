@@ -9,7 +9,6 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 import java.awt.Desktop;
@@ -74,7 +73,7 @@ public final class StoreDetailScreen extends Screen {
                         button -> openFolder())
                 .bounds(MARGIN, height - 34, 110, 20)
                 .build());
-        folderButton.visible = done;
+        folderButton.setVisible(done);
 
         rebuildBody();
     }
@@ -106,15 +105,15 @@ public final class StoreDetailScreen extends Screen {
     // ------------------------------------------------------------------
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.fill(MARGIN - 4, HERO_TOP, width - MARGIN + 4, HERO_TOP + HERO_HEIGHT, 0x66101820);
         graphics.fill(MARGIN - 4, HERO_TOP + HERO_HEIGHT + 6, width - MARGIN + 4, height - 44, 0x44101820);
         graphics.fill(MARGIN - 4, 32, width - MARGIN + 4, 33, 0xAA8B98AA);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         drawHero(graphics);
         drawBody(graphics);
         drawSidebar(graphics);
@@ -136,7 +135,7 @@ public final class StoreDetailScreen extends Screen {
                     Component.translatable("screen.survival_elements.store.coming_soon_hint"),
                     MARGIN, height - 28, 0xFFF0C674, false);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     private void drawHero(GuiGraphicsExtractor graphics) {
@@ -317,7 +316,7 @@ public final class StoreDetailScreen extends Screen {
                     done = true;
                     downloadButton.active = false;
                     downloadButton.setMessage(downloadLabel());
-                    folderButton.visible = true;
+                    folderButton.setVisible(true);
                 },
                 message -> {
                     downloading = false;
@@ -343,7 +342,7 @@ public final class StoreDetailScreen extends Screen {
             return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         }
         int max = Math.max(0, bodyHeight - (bottom - top));
-        int next = Mth.clamp(scroll - (int) Math.signum(scrollY) * 24, 0, max);
+        int next = Math.clamp(scroll - (int) Math.signum(scrollY) * 24, 0, max);
         if (next != scroll) {
             scroll = next;
             return true;

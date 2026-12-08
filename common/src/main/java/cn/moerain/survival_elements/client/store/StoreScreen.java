@@ -7,7 +7,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -116,15 +115,17 @@ public final class StoreScreen extends Screen {
     // ------------------------------------------------------------------
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+    public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
         graphics.fill(MARGIN - 4, BANNER_TOP, width - MARGIN + 4, BANNER_TOP + BANNER_HEIGHT, 0x66101820);
         graphics.fill(MARGIN - 4, GRID_TOP - 24, width - MARGIN + 4, height - FOOTER, 0x44101820);
         graphics.fill(MARGIN - 4, HEADER_BOTTOM, width - MARGIN + 4, HEADER_BOTTOM + 1, 0xAA8B98AA);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
         Component title = Component.translatable("screen.survival_elements.store.title");
         Component subtitle = Component.translatable("screen.survival_elements.store.subtitle");
         int titleWidth = font.width(title);
@@ -139,7 +140,7 @@ public final class StoreScreen extends Screen {
             drawBanner(graphics, mouseX, mouseY);
             drawGrid(graphics, mouseX, mouseY);
         }
-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+        super.extractRenderState(graphics);
     }
 
     private void drawStatus(GuiGraphicsExtractor graphics) {
@@ -212,7 +213,7 @@ public final class StoreScreen extends Screen {
         int rows = packages.isEmpty() ? 0 : (packages.size() + columns - 1) / columns;
         contentHeight = rows == 0 ? 0 : rows * rowHeight - CARD_GAP;
         int maxScroll = Math.max(0, contentHeight - viewportHeight());
-        scroll = Mth.clamp(scroll, 0, maxScroll);
+        scroll = Math.clamp(scroll, 0, maxScroll);
 
         // Clip the scrolling list to the area below the featured header so that
         // cards never paint over the banner or the header itself.
@@ -342,7 +343,7 @@ public final class StoreScreen extends Screen {
         if (super.mouseClicked(event, doubleClick)) {
             return true;
         }
-        // In 26.3 input, mouse button ids follow SDL: left is 1.
+        // In 26.4 input, mouse button ids follow SDL: left is 1.
         if (event.button() != 1 || index == null) {
             return false;
         }
@@ -379,7 +380,7 @@ public final class StoreScreen extends Screen {
             return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
         }
         int max = contentHeight - viewportHeight();
-        int next = Mth.clamp(scroll - (int) Math.signum(scrollY) * 36, 0, max);
+        int next = Math.clamp(scroll - (int) Math.signum(scrollY) * 36, 0, max);
         if (next != scroll) {
             scroll = next;
             return true;

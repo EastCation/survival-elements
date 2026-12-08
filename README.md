@@ -4,7 +4,7 @@
 
 <h1 align="center">生存要素 · Survival Elements</h1>
 
-<p align="center">Minecraft 26.3 · Fabric / NeoForge · Architectury</p>
+<p align="center">Minecraft 26.4 · Fabric / NeoForge · Architectury</p>
 
 生存要素把体温、湿度、理智、幸运和灵魂附魔带进 Minecraft，并内置一个可独立开关的**倒下的树**模块。所有数值都由服务端计算并同步，单人游戏和专用服务器行为一致。
 
@@ -27,18 +27,18 @@
 
 | 项目 | 版本 |
 | --- | --- |
-| Minecraft | 26.3 |
+| Minecraft | 26.4 |
 | Java | 25+ |
 | Fabric Loader | 0.20.1+ |
-| Fabric API | 0.167.0+26.3 |
-| NeoForge | 26.3.0.119+ |
+| Fabric API | 0.169.2+26.4 |
+| NeoForge | 26.4.0.0-beta+ |
 | Architectury API | 22.1.7+ |
-| Celestia's Setting Screen | 0.1.0+ |
-| Mod Menu（Fabric，可选） | 21.0.1+ |
+| Celestia's Setting Screen | 0.1.1+ |
+| Mod Menu（Fabric，可选） | 22.0.0-beta.2+ |
 
 ## 安装
 
-1. 安装对应加载器的 Minecraft 26.3、Architectury API 与 Celestia's Setting Screen。
+1. 安装对应加载器的 Minecraft 26.4、Architectury API 与 Celestia's Setting Screen。
 2. Fabric 还需要 Fabric API；NeoForge 不需要额外前置。
 3. 把 `SurvivalElements-fabric-1.4.1.jar` 或 `SurvivalElements-neoforge-1.4.1.jar` 放进 `mods/`。
 4. 设置页可以从原版选项、Fabric Mod Menu 或 NeoForge 模组列表进入。

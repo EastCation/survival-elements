@@ -36,9 +36,9 @@ public final class Survival_elementsFabricClient implements ClientModInitializer
         FoodFreshnessTooltip.init();
         SanityEffects.init();
         HudElementRegistry.attachElementBefore(VanillaHudElements.HELD_ITEM_TOOLTIP, SANITY_EFFECTS,
-                (graphics, delta) -> SanityEffects.extract(graphics));
+                graphics -> SanityEffects.extract(graphics));
         HudElementRegistry.attachElementBefore(VanillaHudElements.HELD_ITEM_TOOLTIP, CLIMATE,
-                (graphics, delta) -> ClimateHud.extract(graphics,
+                graphics -> ClimateHud.extract(graphics,
                         graphics.guiHeight() - HudStatusBarHeightRegistry.getHeight(CLIMATE)));
 
         StatusBarHeightProvider height = player -> ClimateHud.height();

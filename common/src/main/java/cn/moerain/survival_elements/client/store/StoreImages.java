@@ -3,14 +3,21 @@ package cn.moerain.survival_elements.client.store;
 import cn.moerain.survival_elements.Survival_elements;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.MipmapStrategy;
+import net.minecraft.client.renderer.texture.TextureContents;
+import net.minecraft.client.renderer.texture.TextureProvider;
+import net.minecraft.client.renderer.texture.TextureProvider2d;
+import net.minecraft.client.renderer.texture.TextureResources;
+import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.HexFormat;
@@ -96,10 +103,43 @@ public final class StoreImages {
     private static void register(String url, Identifier id, byte[] body) {
         try {
             NativeImage pixels = NativeImage.read(body);
-            DynamicTexture texture = new DynamicTexture(() -> "survival_elements store image", pixels);
-            Minecraft.getInstance().getTextureManager().register(id, texture);
+            float width = pixels.getWidth();
+            float height = pixels.getHeight();
+            pixels.close();
+            TextureProvider<TextureContents, TextureResources> provider = new TextureProvider<>() {
+                @Override
+                public TextureContents prepareState(ResourceManager resources, Identifier identifier) {
+                    try {
+                        return new TextureContents(NativeImage.read(body),
+                                new TextureMetadataSection(true, true, MipmapStrategy.AUTO, 0.0f));
+                    } catch (Exception error) {
+                        return TextureContents.createMissing();
+                    }
+                }
+
+                @Override
+                public TextureContents missingState() {
+                    return TextureContents.createMissing();
+                }
+
+                @Override
+                public TextureResources createTexture(TextureContents contents, Identifier identifier) {
+                    return TextureProvider2d.INSTANCE.createTexture(contents, identifier);
+                }
+
+                @Override
+                public void dumpContents(Identifier identifier, Path path, TextureResources texture) {
+                    texture.dumpContents(identifier, path);
+                }
+
+                @Override
+                public void releaseTexture(TextureResources texture) {
+                    texture.close();
+                }
+            };
+            Minecraft.getInstance().getTextureManager().registerProvider(id, provider);
             READY.put(url, id);
-            SIZES.put(url, new float[]{pixels.getWidth(), pixels.getHeight()});
+            SIZES.put(url, new float[]{width, height});
         } catch (Exception error) {
             FAILED.add(url);
             Survival_elements.LOGGER.warn("Could not register store image {}", id, error);

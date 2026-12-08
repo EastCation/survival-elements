@@ -1,6 +1,6 @@
 # 生存要素开发者文档
 
-**生存要素（Survival Elements）** 是面向 Minecraft **26.3** 的生存向模组，同时支持 **Fabric** 与 **NeoForge**。本页面向扩展开发者，介绍可用的扩展方式、数据与配置位置，以及各模块的行为约定。
+**生存要素（Survival Elements）** 是面向 Minecraft **26.4** 的生存向模组，同时支持 **Fabric** 与 **NeoForge**。本页面向扩展开发者，介绍可用的扩展方式、数据与配置位置，以及各模块的行为约定。
 
 !!! info "玩家安装说明"
     普通玩家请直接从 [GitHub Releases](https://github.com/EastCation/survival-elements/releases) 或 [Modrinth](https://modrinth.com/mod/survival-elements) 下载对应加载器的 JAR。当前版本为 **1.3.0**。
@@ -9,14 +9,14 @@
 
 | 项目 | 版本 |
 | --- | --- |
-| Minecraft | 26.3 |
+| Minecraft | 26.4 |
 | Java | 25+ |
 | Fabric Loader | 0.20.1+ |
-| Fabric API | 0.167.0+26.3 |
-| NeoForge | 26.3.0.119+ |
+| Fabric API | 0.169.2+26.4 |
+| NeoForge | 26.4.0.0-beta+ |
 | Architectury API | 22.1.7+ |
-| Celestia's Setting Screen | 0.1.0+ |
-| Mod Menu（Fabric，可选） | 21.0.1+ |
+| Celestia's Setting Screen | 0.1.1+ |
+| Mod Menu（Fabric，可选） | 22.0.0-beta.2+ |
 
 Fabric 需要 Fabric API、Architectury API 与 Celestia's Setting Screen；NeoForge 需要 Architectury API 与 Celestia's Setting Screen。专用服务器安装对应加载器的服务端 JAR 和 Celestia's Setting Screen 即可。设置界面本身由 Celestia's Setting Screen 提供，生存要素只向它注册自己的分类。
 

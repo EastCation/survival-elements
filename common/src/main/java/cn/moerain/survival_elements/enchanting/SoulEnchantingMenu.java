@@ -86,7 +86,7 @@ public final class SoulEnchantingMenu extends AbstractContainerMenu {
         this.player = inventory.player;
         this.offers = List.copyOf(offers);
         this.access = access;
-        addSlot(new Slot(input, 0, INPUT_X, INPUT_Y) {
+        addSlot(new Slot(input, 0, INPUT_X, INPUT_Y, Slot.Section.INPUT) {
             @Override
             public int getMaxStackSize() {
                 return 1;

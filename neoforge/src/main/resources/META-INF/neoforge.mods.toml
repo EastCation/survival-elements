@@ -11,7 +11,7 @@ authors = "Celestia"
 description = '''
 Temperature, humidity, sanity, luck and soul enchanting, plus a falling-trees
 module and a ZIP add-on loader. All stats are server-authoritative and synced
-to the client; Fabric and NeoForge are both supported on Minecraft 26.3.
+to the client; Fabric and NeoForge are both supported on Minecraft 26.4.
 '''
 logoFile = "assets/survival_elements/icon.png"
 
@@ -25,7 +25,7 @@ side = "BOTH"
 [[dependencies.survival_elements]]
 modId = "minecraft"
 type = "required"
-versionRange = "[26.3,)"
+versionRange = "[26.4,)"
 ordering = "NONE"
 side = "BOTH"
 
@@ -39,7 +39,7 @@ side = "BOTH"
 [[dependencies.survival_elements]]
 modId = "celestias_setting_screen"
 type = "required"
-versionRange = "[0.1.0,)"
+versionRange = "[0.1.1,)"
 ordering = "AFTER"
 side = "BOTH"
 

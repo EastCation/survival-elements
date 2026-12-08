@@ -12,6 +12,7 @@ import cn.moerain.survival_elements.client.StructurePromptScreen;
 import cn.moerain.survival_elements.climate.StructureDraftHook;
 import cn.moerain.survival_elements.climate.StructurePromptHook;
 import cn.moerain.celestia.setting.client.CelestiaSettingsScreen;
+import cn.moerain.survival_elements.enchanting.SoulEnchantingMenu;
 import cn.moerain.survival_elements.enchanting.SurvivalContent;
 import dev.architectury.event.events.client.ClientTickEvent;
 import net.minecraft.client.Minecraft;
@@ -22,10 +23,13 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.core.Holder;
+import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 
 @Mod(value = Survival_elements.MOD_ID, dist = Dist.CLIENT)
 public final class Survival_elementsNeoForgeClient {
@@ -35,7 +39,7 @@ public final class Survival_elementsNeoForgeClient {
         StructureDraftHook.set(SanityEffects::draft);
         ClientTickEvent.CLIENT_POST.register(client -> StructurePromptScreen.tickQueue());
         modBus.addListener(this::registerHud);
-        modBus.addListener(this::registerScreens);
+        registerScreens(modBus);
         IConfigScreenFactory config = (modContainer, parent) ->
                 CelestiaSettingsScreen.createScreen(parent);
         container.registerExtensionPoint(IConfigScreenFactory.class, config);
@@ -44,13 +48,20 @@ public final class Survival_elementsNeoForgeClient {
         SanityEffects.init();
     }
 
-    private void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(SurvivalContent.SOUL_MENU.get(), SoulEnchantingScreen::new);
+    @SuppressWarnings("unchecked")
+    private void registerScreens(IEventBus modBus) {
+        DeferredClientRegister.MenuScreen menuScreens =
+                new DeferredClientRegister.MenuScreen(Survival_elements.MOD_ID);
+        Holder<MenuType<?>> menu = (Holder<MenuType<?>>) (Holder<?>) SurvivalContent.SOUL_MENU.asHolder();
+        MenuScreens.ScreenConstructor<SoulEnchantingMenu, SoulEnchantingScreen> constructor =
+                SoulEnchantingScreen::new;
+        menuScreens.register(menu, () -> constructor);
+        menuScreens.register(modBus);
     }
 
     private void registerHud(RegisterGuiLayersEvent event) {
         event.registerAbove(VanillaGuiLayers.AIR_LEVEL, Identifier.fromNamespaceAndPath(Survival_elements.MOD_ID, "climate"),
-                (graphics, delta) -> extractClimate(graphics));
+                graphics -> extractClimate(graphics));
     }
 
     private static void extractClimate(GuiGraphicsExtractor graphics) {
