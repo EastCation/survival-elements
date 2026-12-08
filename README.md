@@ -40,7 +40,7 @@
 
 1. 安装对应加载器的 Minecraft 26.3、Architectury API 与 Celestia's Setting Screen。
 2. Fabric 还需要 Fabric API；NeoForge 不需要额外前置。
-3. 把 `SurvivalElements-fabric-1.4.0.jar` 或 `SurvivalElements-neoforge-1.4.0.jar` 放进 `mods/`。
+3. 把 `SurvivalElements-fabric-1.4.1.jar` 或 `SurvivalElements-neoforge-1.4.1.jar` 放进 `mods/`。
 4. 设置页可以从原版选项、Fabric Mod Menu 或 NeoForge 模组列表进入。
 5. 想要食物腐烂，打开游戏内的“设置 → 其他 → 插件市场”一键下载，或把发布页的 `FoodSpoilage-1.0.0.zip` 放进 `se/`。
 

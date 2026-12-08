@@ -2,6 +2,7 @@ package cn.moerain.survival_elements.climate;
 
 import cn.moerain.survival_elements.Survival_elements;
 import cn.moerain.survival_elements.config.MechanicsConfig;
+import dev.architectury.event.events.common.LifecycleEvent;
 import dev.architectury.event.events.common.TickEvent;
 import dev.architectury.networking.NetworkManager;
 import net.minecraft.core.BlockPos;
@@ -40,6 +41,10 @@ public final class StructurePrompts {
                     }
                 }));
         TickEvent.PLAYER_POST.register(StructurePrompts::tick);
+        // Singleplayer reuses this JVM for every world. Drop unanswered prompts
+        // when a world closes, otherwise a pending key from one save would block
+        // prompts in the next world until its game time caught up.
+        LifecycleEvent.SERVER_STOPPING.register(server -> PENDING.clear());
     }
 
     private static void tick(Player player) {

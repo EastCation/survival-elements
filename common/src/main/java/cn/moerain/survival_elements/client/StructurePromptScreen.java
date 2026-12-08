@@ -52,7 +52,16 @@ public final class StructurePromptScreen extends Screen {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.gui == null || minecraft.gui.screen() != null) {
+        if (minecraft.gui == null) {
+            return;
+        }
+        if (minecraft.level == null) {
+            // We left the world before the open screen closed; do not show a
+            // prompt from the old save in the next one.
+            queued = null;
+            return;
+        }
+        if (minecraft.gui.screen() != null) {
             return;
         }
         StructurePrompt prompt = queued;
