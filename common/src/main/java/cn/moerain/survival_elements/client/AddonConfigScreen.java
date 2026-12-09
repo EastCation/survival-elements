@@ -3,6 +3,7 @@ package cn.moerain.survival_elements.client;
 import cn.moerain.survival_elements.Survival_elements;
 import cn.moerain.survival_elements.addon.AddonLoader;
 import cn.moerain.survival_elements.addon.AddonLoader.AddonInfo;
+import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -10,8 +11,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;
 import net.minecraft.network.chat.Component;
 
-import java.awt.Desktop;
-import java.io.IOException;
 import java.net.URI;
 import java.util.List;
 
@@ -63,8 +62,8 @@ public final class AddonConfigScreen extends OptionsSubScreen {
 
     private static void openFolder() {
         try {
-            Desktop.getDesktop().open(AddonLoader.directory().toFile());
-        } catch (IOException | UnsupportedOperationException error) {
+            Blaze3D.openPath(AddonLoader.directory());
+        } catch (RuntimeException error) {
             Survival_elements.LOGGER.warn("Could not open the SE add-on folder", error);
         }
     }

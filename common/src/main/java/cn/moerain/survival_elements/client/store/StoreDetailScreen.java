@@ -1,6 +1,7 @@
 package cn.moerain.survival_elements.client.store;
 
 import cn.moerain.survival_elements.Survival_elements;
+import com.mojang.blaze3d.Blaze3D;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Tooltip;
@@ -11,7 +12,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
-import java.awt.Desktop;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -328,7 +328,7 @@ public final class StoreDetailScreen extends Screen {
 
     private void openFolder() {
         try {
-            Desktop.getDesktop().open(StoreClient.directory().toFile());
+            Blaze3D.openPath(StoreClient.directory());
         } catch (Exception error) {
             Survival_elements.LOGGER.warn("Could not open the add-on folder", error);
         }

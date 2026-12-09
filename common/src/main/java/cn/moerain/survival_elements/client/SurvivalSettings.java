@@ -8,13 +8,12 @@ import cn.moerain.survival_elements.addon.AddonLoader;
 import cn.moerain.survival_elements.client.store.StoreScreen;
 import cn.moerain.survival_elements.config.MechanicsConfig;
 import cn.moerain.survival_elements.tree.FallingTreesConfig;
+import com.mojang.blaze3d.Blaze3D;
 import dev.architectury.platform.Platform;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
-import java.awt.Desktop;
-import java.io.IOException;
 import java.net.URI;
 import java.util.List;
 
@@ -186,16 +185,16 @@ public final class SurvivalSettings {
 
     private static void openAddonFolder() {
         try {
-            Desktop.getDesktop().open(AddonLoader.directory().toFile());
-        } catch (IOException | UnsupportedOperationException error) {
+            Blaze3D.openPath(AddonLoader.directory());
+        } catch (RuntimeException error) {
             Survival_elements.LOGGER.warn("Could not open the SE add-on folder", error);
         }
     }
 
     private static void openUrl(String url) {
         try {
-            Desktop.getDesktop().browse(URI.create(url));
-        } catch (IOException | UnsupportedOperationException error) {
+            Blaze3D.openUri(URI.create(url));
+        } catch (RuntimeException error) {
             Survival_elements.LOGGER.warn("Could not open {}", url, error);
         }
     }
