@@ -13,7 +13,7 @@ Temperature, humidity, sanity, luck and soul enchanting, plus a falling-trees
 module and a ZIP add-on loader. All stats are server-authoritative and synced
 to the client; Fabric and NeoForge are both supported on Minecraft 26.4.
 '''
-logoFile = "assets/survival_elements/icon.png"
+iconFile = "assets/survival_elements/icon.png"
 
 [[dependencies.survival_elements]]
 modId = "neoforge"

@@ -25,6 +25,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -48,11 +49,15 @@ public final class Survival_elementsNeoForgeClient {
         SanityEffects.init();
     }
 
-    @SuppressWarnings("unchecked")
     private void registerScreens(IEventBus modBus) {
         DeferredClientRegister.MenuScreen menuScreens =
                 new DeferredClientRegister.MenuScreen(Survival_elements.MOD_ID);
-        Holder<MenuType<?>> menu = (Holder<MenuType<?>>) (Holder<?>) SurvivalContent.SOUL_MENU.asHolder();
+        // Architectury's deferred holders are only bound once the registry is
+        // frozen, which happens after mod construction. Build the holder from
+        // the registry key instead so registering the screen does not need the
+        // menu type instance yet.
+        Holder<MenuType<?>> menu = net.neoforged.neoforge.registries.DeferredHolder.create(
+                Registries.MENU, SurvivalContent.SOUL_MENU.getId());
         MenuScreens.ScreenConstructor<SoulEnchantingMenu, SoulEnchantingScreen> constructor =
                 SoulEnchantingScreen::new;
         menuScreens.register(menu, () -> constructor);
